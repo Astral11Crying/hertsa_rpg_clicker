@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Hertsa RPG Mega Update</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+</head>
+<body>
+    <div id="game-container">
+        <div id="top-bar">
+            <div class="res-item">🪙 <span id="gold-val">0</span></div>
+            <div class="res-item">💎 <span id="plat-val">0</span></div>
+            <div class="res-item">🔮 <span id="souls-val">0</span></div>
+            <div class="res-item">🧪 <span id="potions-val">0</span></div>
+        </div>
+
+        <div id="canvas-wrapper">
+            <canvas id="gameCanvas" width="360" height="230"></canvas>
+            <div id="hp-bar-container">
+                <div id="hp-bar-fill"></div>
+                <span id="hp-text">100 / 100 HP</span>
+            </div>
+        </div>
+
+        <div id="action-bar">
+            <button id="attack-btn">⚔️ АТАКОВАТЬ</button>
+            <button id="potion-btn">🧪 ЗЕЛЬЕ ИСЦЕЛЕНИЯ</button>
+        </div>
+
+        <div id="tabs">
+            <button class="tab-btn active" onclick="switchTab('weapons')">🗡️ Оружие (27)</button>
+            <button class="tab-btn" onclick="switchTab('enchants')">✨ Чары (10)</button>
+            <button class="tab-btn" onclick="switchTab('heroes')">👥 Отряд (5)</button>
+        </div>
+
+        <div id="tab-content">
+            <div id="tab-weapons" class="tab-page active">
+                <div class="section-title">Арсенал Оружия (27 видов)</div>
+                <div id="weapons-list" class="grid-list"></div>
+            </div>
+
+            <div id="tab-enchants" class="tab-page">
+                <div class="section-title">Магические Зачарования (10 чар)</div>
+                <div id="enchants-list" class="grid-list"></div>
+            </div>
+
+            <div id="tab-heroes" class="tab-page">
+                <div class="section-title">Герои Отряда (5 Бойцов)</div>
+                <div id="heroes-list" class="grid-list"></div>
+            </div>
+        </div>
+
+        <button id="save-btn">💾 СОХРАНИТЬ ПРОГРЕСС В БД</button>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/engine.js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html>
