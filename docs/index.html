@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Hertsa RPG</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+</head>
+<body>
+    <div id="game-container">
+        <!-- Верхняя панель ресурсов -->
+        <div id="top-bar">
+            <div class="res-item">🪙 Золото: <span id="gold-val">0</span></div>
+            <div class="res-item">💎 Платина: <span id="plat-val">0</span></div>
+            <div class="res-item">🔮 Души: <span id="souls-val">0</span></div>
+        </div>
+
+        <!-- Игровое поле Canvas -->
+        <div id="canvas-wrapper">
+            <canvas id="gameCanvas" width="360" height="240"></canvas>
+            <div id="hp-bar-container">
+                <div id="hp-bar-fill"></div>
+                <span id="hp-text">100 / 100 HP</span>
+            </div>
+        </div>
+
+        <!-- Кнопка Атаки / Клика -->
+        <button id="attack-btn">⚔️ АТАКОВАТЬ ⚔️</button>
+
+        <!-- Меню Прокачки -->
+        <div id="upgrade-panel">
+            <div class="upgrade-card">
+                <span>Урон клика (+1)</span>
+                <button id="buy-dpc-btn">Улучшить (<span id="dpc-cost">10</span> 🪙)</button>
+            </div>
+            <div class="upgrade-card">
+                <span>Сохранить в БД</span>
+                <button id="save-btn">💾 Сохранить</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Подключаем скрипты -->
+    <script src="js/api.js"></script>
+    <script src="js/engine.js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html>
