@@ -3,103 +3,120 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-    <title>Hertsa RPG Ultimate HD</title>
+    <title>Hertsa RPG Mega Balance Edition</title>
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <style>
         :root {
-            --bg: #090a0f;
-            --card: #12141d;
-            --card-border: #1e2235;
+            --bg: #07080c;
+            --card: #111420;
+            --card-border: #1f2438;
             --accent: #ff2a5f;
             --accent-glow: rgba(255, 42, 95, 0.4);
             --gold: #ffc107;
-            --gold-glow: rgba(255, 193, 7, 0.3);
+            --plat: #00d2ff;
             --purple: #9d4edd;
             --text: #f1f5f9;
             --muted: #64748b;
         }
 
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; user-select: none; }
-        body { background: var(--bg); color: var(--text); padding: 12px; display: flex; flex-direction: column; align-items: center; min-height: 100vh; }
+        body { background: var(--bg); color: var(--text); padding: 10px; display: flex; flex-direction: column; align-items: center; min-height: 100vh; overflow-x: hidden; }
 
-        /* Шапка ресурсов */
-        .stats-bar { width: 100%; max-width: 400px; background: linear-gradient(135deg, #16192b, #0d0f18); border: 1px solid var(--card-border); padding: 10px 14px; border-radius: 14px; margin-bottom: 10px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; box-shadow: 0 4px 20px rgba(0,0,0,0.5); }
-        .stat-item span { color: var(--muted); display: block; font-size: 9px; text-transform: uppercase; letter-spacing: 0.5px; }
-        .stat-item b { font-size: 14px; text-shadow: 0 0 8px rgba(255,255,255,0.1); }
+        /* Верхняя панель ресурсов */
+        .stats-bar { width: 100%; max-width: 420px; background: linear-gradient(135deg, #181c2e, #0c0e18); border: 1px solid var(--card-border); padding: 10px; border-radius: 16px; margin-bottom: 8px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; box-shadow: 0 4px 20px rgba(0,0,0,0.6); }
+        .stat-item span { color: var(--muted); display: block; font-size: 8px; text-transform: uppercase; letter-spacing: 0.5px; }
+        .stat-item b { font-size: 13px; font-weight: 800; }
 
-        /* Вкладки */
-        .tabs { display: grid; grid-template-columns: repeat(6, 1fr); gap: 3px; width: 100%; max-width: 400px; margin-bottom: 10px; }
-        .tab-btn { padding: 8px 2px; background: var(--card); border: 1px solid var(--card-border); color: var(--muted); border-radius: 8px; font-size: 9px; font-weight: 700; cursor: pointer; text-align: center; transition: all 0.2s; }
-        .tab-btn.active { color: #fff; background: linear-gradient(180deg, #2a2f4c, #1a1d30); border-color: #3b82f6; box-shadow: 0 0 10px rgba(59, 130, 246, 0.3); }
+        /* Навигация */
+        .tabs { display: grid; grid-template-columns: repeat(6, 1fr); gap: 3px; width: 100%; max-width: 420px; margin-bottom: 8px; }
+        .tab-btn { padding: 7px 0; background: var(--card); border: 1px solid var(--card-border); color: var(--muted); border-radius: 8px; font-size: 8px; font-weight: 800; cursor: pointer; text-align: center; }
+        .tab-btn.active { color: #fff; background: linear-gradient(180deg, #2b3254, #171a2e); border-color: var(--plat); box-shadow: 0 0 10px rgba(0, 210, 255, 0.3); }
 
-        .page { display: none; width: 100%; max-width: 400px; flex-direction: column; gap: 8px; }
+        .page { display: none; width: 100%; max-width: 420px; flex-direction: column; gap: 8px; }
         .page.active { display: flex; }
 
-        /* Арена и Монстр */
-        .monster-card { background: linear-gradient(180deg, #181b2a 0%, #0e101a 100%); border: 2px solid var(--card-border); border-radius: 18px; padding: 16px; text-align: center; position: relative; overflow: hidden; box-shadow: 0 8px 24px rgba(0,0,0,0.6); transition: border-color 0.3s; }
-        .monster-card.boss-mode { border-color: var(--accent); box-shadow: 0 0 25px var(--accent-glow); }
+        /* Арена */
+        .arena-card { background: linear-gradient(180deg, #171a2a 0%, #0a0c14 100%); border: 2px solid var(--card-border); border-radius: 20px; padding: 16px; text-align: center; position: relative; overflow: hidden; box-shadow: 0 8px 30px rgba(0,0,0,0.8); }
+        .arena-card.boss { border-color: var(--accent); box-shadow: 0 0 30px var(--accent-glow); }
+        .boss-warn { display: none; position: absolute; top: 8px; left: 50%; transform: translateX(-50%); background: var(--accent); color: #fff; font-size: 8px; font-weight: 900; padding: 2px 10px; border-radius: 12px; letter-spacing: 1px; }
+        .arena-card.boss .boss-warn { display: block; }
+
+        /* Монстр */
+        .monster-box { width: 110px; height: 110px; margin: 10px auto; background: radial-gradient(circle, rgba(255,255,255,0.06) 0%, rgba(0,0,0,0) 70%); border-radius: 50%; display: flex; align-items: center; justify-content: center; position: relative; cursor: pointer; }
+        .monster-avatar { font-size: 68px; animation: float 2.5s infinite ease-in-out; transition: transform 0.05s; }
+        .monster-box:active .monster-avatar { transform: scale(0.85); }
         
-        .boss-badge { display: none; position: absolute; top: 10px; left: 50%; transform: translateX(-50%); background: var(--accent); color: #fff; font-size: 9px; font-weight: 900; padding: 2px 10px; border-radius: 20px; text-transform: uppercase; letter-spacing: 1px; box-shadow: 0 0 10px var(--accent-glow); }
-        .boss-mode .boss-badge { display: block; }
+        @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
 
-        /* Иконка / Текстура моба */
-        .monster-frame { width: 100px; height: 100px; margin: 12px auto; background: radial-gradient(circle, rgba(255,255,255,0.05) 0%, rgba(0,0,0,0) 70%); border-radius: 50%; display: flex; align-items: center; justify-content: center; position: relative; cursor: pointer; }
-        .monster-icon { font-size: 64px; filter: drop-shadow(0 0 12px rgba(255,255,255,0.2)); animation: idle 2s infinite ease-in-out; transition: transform 0.05s; }
-        .monster-frame:active .monster-icon { transform: scale(0.85); filter: drop-shadow(0 0 18px var(--accent)); }
+        /* Комбо Индикатор */
+        .combo-badge { position: absolute; top: 10px; right: 10px; background: rgba(255, 193, 7, 0.15); border: 1px solid var(--gold); color: var(--gold); padding: 2px 8px; border-radius: 10px; font-size: 9px; font-weight: 800; }
+
+        /* Полоса HP */
+        .hp-bg { width: 100%; height: 12px; background: #000; border-radius: 6px; overflow: hidden; border: 1px solid rgba(255,255,255,0.08); margin-top: 6px; }
+        .hp-bar { height: 100%; background: linear-gradient(90deg, #ff2a5f, #ff758c); width: 100%; transition: width 0.1s; }
+
+        /* Карточки Апгрейдов и Кейсов */
+        .card-item { background: var(--card); border: 1px solid var(--card-border); border-radius: 12px; padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; }
+        .card-info h4 { font-size: 12px; font-weight: 700; display: flex; align-items: center; gap: 5px; }
+        .card-info p { font-size: 9px; color: var(--muted); margin-top: 2px; }
+        .btn-act { background: linear-gradient(180deg, #252b45, #151828); border: 1px solid #333b5c; color: var(--gold); padding: 8px 12px; border-radius: 8px; font-size: 10px; font-weight: 800; cursor: pointer; }
+
+        /* ТЕКСТУРЫ КЛАССОВ (Графические Карточки) */
+        .class-card { background: linear-gradient(135deg, #1b1e33, #111322); border: 2px solid #2d3555; border-radius: 14px; padding: 12px; margin-bottom: 8px; display: flex; align-items: center; gap: 12px; position: relative; overflow: hidden; }
+        .class-card.warrior { border-color: #ff4757; background: linear-gradient(135deg, #2c1219, #111322); }
+        .class-card.mage { border-color: #1e90ff; background: linear-gradient(135deg, #0e1e38, #111322); }
+        .class-card.rogue { border-color: #2ed573; background: linear-gradient(135deg, #0e291b, #111322); }
+        .class-card.paladin { border-color: #ffa502; background: linear-gradient(135deg, #2f250e, #111322); }
+        .class-card.necromancer { border-color: #a55eea; background: linear-gradient(135deg, #221330, #111322); }
         
-        @keyframes idle {
-            0%, 100% { transform: translateY(0); }
-            50% { transform: translateY(-6px); }
-        }
+        .class-avatar { width: 50px; height: 50px; border-radius: 10px; background: rgba(255,255,255,0.05); display: flex; align-items: center; justify-content: center; font-size: 28px; border: 1px solid rgba(255,255,255,0.1); }
 
-        /* Полоска ХП */
-        .hp-bar-bg { width: 100%; height: 12px; background: rgba(0,0,0,0.5); border-radius: 6px; overflow: hidden; border: 1px solid rgba(255,255,255,0.05); margin-top: 8px; }
-        .hp-bar-fill { height: 100%; background: linear-gradient(90deg, #ff2a5f, #ff758c); width: 100%; transition: width 0.1s ease-out; box-shadow: 0 0 10px var(--accent-glow); }
-
-        /* Карточки улучшения */
-        .card-item { background: var(--card); border: 1px solid var(--card-border); border-radius: 12px; padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 10px rgba(0,0,0,0.2); }
-        .card-info h4 { font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 6px; }
-        .card-info p { font-size: 10px; color: var(--muted); margin-top: 2px; }
-        .card-btn { background: linear-gradient(180deg, #22263a, #16192b); border: 1px solid #2e3550; color: var(--gold); padding: 8px 12px; border-radius: 8px; font-size: 11px; font-weight: 800; cursor: pointer; transition: all 0.15s; }
-        .card-btn:active { transform: scale(0.95); opacity: 0.8; }
+        /* Оверлей предупреждения антиклик */
+        #autoclick-warn { display: none; color: #ff2a5f; font-size: 9px; font-weight: 900; margin-top: 4px; letter-spacing: 1px; }
     </style>
 </head>
 <body>
 
-    <!-- Ресурсы -->
+    <!-- Шапка Валют -->
     <div class="stats-bar">
         <div class="stat-item"><span>ЗОЛОТО</span><b id="gold" style="color:var(--gold)">0</b></div>
-        <div class="stat-item"><span>УРОН КЛИКА</span><b id="dpc">1</b></div>
-        <div class="stat-item"><span>DPS (АВТО)</span><b id="dps">0</b></div>
-        <div class="stat-item"><span>ОСКОЛКИ ДУШ</span><b id="souls" style="color:var(--purple)">0</b></div>
+        <div class="stat-item"><span>ПЛАТИНА</span><b id="plat" style="color:var(--plat)">0</b></div>
+        <div class="stat-item"><span>ДУШИ</span><b id="souls" style="color:var(--purple)">0</b></div>
+        <div class="stat-item"><span>КЛИК</span><b id="dpc">1</b></div>
+        <div class="stat-item"><span>DPS</span><b id="dps">0</b></div>
+        <div class="stat-item"><span>КРИТ</span><b id="crit">5%</b></div>
     </div>
 
     <!-- Вкладки -->
     <div class="tabs">
         <button class="tab-btn active" onclick="showPage('arena', this)">⚔️ АРЕНА</button>
-        <button class="tab-btn" onclick="showPage('hero', this)">👤 ГЕРОЙ</button>
-        <button class="tab-btn" onclick="showPage('equip', this)">🗡️ ОРУЖИЕ</button>
-        <button class="tab-btn" onclick="showPage('enchants', this)">✨ ЧАРЫ</button>
-        <button class="tab-btn" onclick="showPage('relics', this)">💎 РЕЛИКВИИ</button>
+        <button class="tab-btn" onclick="showPage('hero', this)">🎭 КЛАССЫ</button>
+        <button class="tab-btn" onclick="showPage('cases', this)">📦 КЕЙСЫ</button>
+        <button class="tab-btn" onclick="showPage('equip', this)">🗡️ ЭКИП</button>
+        <button class="tab-btn" onclick="showPage('relics', this)">💎 РЕЛИКИ</button>
         <button class="tab-btn" onclick="showPage('prestige', this)">🌌 СБРОС</button>
     </div>
 
     <!-- 1. АРЕНА -->
     <div id="page-arena" class="page active">
-        <div class="monster-card" id="m-card">
-            <div class="boss-badge">⚠️ WARNING: BOSS STAGE ⚠️</div>
-            <div style="display:flex; justify-content:space-between; font-size:11px; color:var(--muted); font-weight:bold;">
+        <div class="arena-card" id="m-card">
+            <div class="boss-warn">⚠️ BOSS WARNING ⚠️</div>
+            <div class="combo-badge" id="combo-txt">COMBO x1.0</div>
+            
+            <div style="display:flex; justify-content:space-between; font-size:10px; color:var(--muted); font-weight:700;">
                 <span id="zone-txt">ЗОНА 1</span>
                 <span id="stage-txt" style="color:var(--gold)">ЭТАЖ 1/10</span>
             </div>
-            
-            <div class="monster-frame" onclick="clickMonster()">
-                <div class="monster-icon" id="m-target">👾</div>
+
+            <div class="monster-box" onclick="handleTap(event)">
+                <div class="monster-avatar" id="m-target">👾</div>
             </div>
 
-            <h3 id="m-name" style="font-size:16px; letter-spacing:0.5px;">Гоблин</h3>
-            <div class="hp-bar-bg"><div class="hp-bar-fill" id="hp-fill"></div></div>
-            <div style="font-size: 10px; color: var(--muted); margin-top: 6px; font-weight:600;" id="hp-txt">10 / 10 HP</div>
+            <h3 id="m-name" style="font-size:15px;">Лесной Гоблин</h3>
+            <div class="hp-bg"><div class="hp-bar" id="hp-bar"></div></div>
+            <div style="font-size:10px; color:var(--muted); margin-top:4px; font-weight:700;" id="hp-txt">10 / 10 HP</div>
+            
+            <div id="autoclick-warn">⚠️ ОБНАРУЖЕН АВТОКЛИКЕР! ЗАЩИТА АКТИВИРОВАНА ⚠️</div>
         </div>
 
         <div class="card-item">
@@ -107,91 +124,93 @@
                 <h4>⚡ Сила Удара</h4>
                 <p id="dpc-lvl">Уровень: 1</p>
             </div>
-            <button class="card-btn" onclick="buyDPC()" id="dpc-cost">15 🟡</button>
+            <button class="btn-act" onclick="buyDPC()" id="dpc-cost">15 🟡</button>
         </div>
 
         <div class="card-item">
             <div class="card-info">
-                <h4>🛡️ Оруженосец</h4>
+                <h4>🛡️ Стражник (DPS)</h4>
                 <p id="merc-lvl">Нанято: 0</p>
             </div>
-            <button class="card-btn" onclick="buyMerc()" id="merc-cost">60 🟡</button>
-        </div>
-
-        <div class="card-item">
-            <div class="card-info">
-                <h4>🔮 Боевой Маг</h4>
-                <p id="mage-lvl">Нанято: 0</p>
-            </div>
-            <button class="card-btn" onclick="buyMage()" id="mage-cost">450 🟡</button>
+            <button class="btn-act" onclick="buyMerc()" id="merc-cost">80 🟡</button>
         </div>
     </div>
 
-    <!-- 2. ГЕРОЙ -->
+    <!-- 2. КЛАССЫ С ТЕКСТУРАМИ -->
     <div id="page-hero" class="page">
-        <div class="card-item">
-            <div class="card-info">
-                <h4>⚔️ Класс: Воин</h4>
-                <p>+25% к урону клика, +5% Шанс Крита</p>
+        <div class="class-card warrior">
+            <div class="class-avatar">⚔️</div>
+            <div style="flex:1;">
+                <h4 style="color:#ff4757">Воин Бездны</h4>
+                <p style="font-size:9px; color:#cbd5e1;">+50% Урон клика, +10% Крит. Шанс</p>
             </div>
-            <button class="card-btn" onclick="selectClass('warrior')">Выбрать</button>
+            <button class="btn-act" onclick="selectClass('warrior')">Выбрать</button>
         </div>
-        <div class="card-item">
-            <div class="card-info">
-                <h4>🧙‍♂️ Класс: Маг</h4>
-                <p>+40% к DPS авто-атак</p>
+
+        <div class="class-card mage">
+            <div class="class-avatar">🔮</div>
+            <div style="flex:1;">
+                <h4 style="color:#1e90ff">Архимаг</h4>
+                <p style="font-size:9px; color:#cbd5e1;">+100% К авто-атакам (DPS)</p>
             </div>
-            <button class="card-btn" onclick="selectClass('mage')">Выбрать</button>
+            <button class="btn-act" onclick="selectClass('mage')">Выбрать</button>
         </div>
-        <div class="card-item">
-            <div class="card-info">
-                <h4>🗡️ Класс: Плут</h4>
-                <p>+15% Крит. Шанс, +100% Крит. Урон</p>
+
+        <div class="class-card rogue">
+            <div class="class-avatar">🗡️</div>
+            <div style="flex:1;">
+                <h4 style="color:#2ed573">Тень</h4>
+                <p style="font-size:9px; color:#cbd5e1;">+25% Крит. Шанс, x3 Крит. Урон</p>
             </div>
-            <button class="card-btn" onclick="selectClass('rogue')">Выбрать</button>
+            <button class="btn-act" onclick="selectClass('rogue')">Выбрать</button>
+        </div>
+
+        <div class="class-card paladin">
+            <div class="class-avatar">✝️</div>
+            <div style="flex:1;">
+                <h4 style="color:#ffa502">Паладин</h4>
+                <p style="font-size:9px; color:#cbd5e1;">+35% Золота с Мобы, +15% DPS</p>
+            </div>
+            <button class="btn-act" onclick="selectClass('paladin')">Выбрать</button>
+        </div>
+
+        <div class="class-card necromancer">
+            <div class="class-avatar">☠️</div>
+            <div style="flex:1;">
+                <h4 style="color:#a55eea">Некромант</h4>
+                <p style="font-size:9px; color:#cbd5e1;">Каждый босс дает +1 Платину</p>
+            </div>
+            <button class="btn-act" onclick="selectClass('necro')">Выбрать</button>
         </div>
     </div>
 
-    <!-- 3. ОРУЖИЕ -->
+    <!-- 3. СИСТЕМА КЕЙСОВ -->
+    <div id="page-cases" class="page">
+        <div class="card-item" style="background:#131826; border-color:#2a3550;">
+            <div class="card-info">
+                <h4>🎁 Ежедневный Сундук</h4>
+                <p id="free-case-timer">Доступен!</p>
+            </div>
+            <button class="btn-act" onclick="openCase('free')" id="free-case-btn">Открыть</button>
+        </div>
+
+        <div class="card-item" style="background:#0d1d29; border-color:#00d2ff;">
+            <div class="card-info">
+                <h4>💎 Платиновый Кейс</h4>
+                <p>Содержит Души, Платину и Релики</p>
+            </div>
+            <button class="btn-act" style="color:var(--plat)" onclick="openCase('plat')">10 💎</button>
+        </div>
+    </div>
+
+    <!-- 4. ЭКИПИРОВКА -->
     <div id="page-equip" class="page">
         <div class="card-item">
             <div class="card-info">
-                <h4>🗡️ Железный Клинок (+10 DPC)</h4>
+                <h4>🗡️ Теневой Клинок</h4>
                 <p id="w1-lvl">Уровень: 0</p>
             </div>
-            <button class="card-btn" onclick="upgradeWeapon(1)" id="w1-cost">300 🟡</button>
-        </div>
-        <div class="card-item">
-            <div class="card-info">
-                <h4>🪓 Мифриловая Секира (+80 DPC)</h4>
-                <p id="w2-lvl">Уровень: 0</p>
-            </div>
-            <button class="card-btn" onclick="upgradeWeapon(2)" id="w2-cost">2.5K 🟡</button>
-        </div>
-        <div class="card-item">
-            <div class="card-info">
-                <h4>🪄 Посох Бездны (+450 DPC)</h4>
-                <p id="w3-lvl">Уровень: 0</p>
-            </div>
-            <button class="card-btn" onclick="upgradeWeapon(3)" id="w3-cost">20K 🟡</button>
-        </div>
-    </div>
-
-    <!-- 4. ЧАРЫ -->
-    <div id="page-enchants" class="page">
-        <div class="card-item">
-            <div class="card-info">
-                <h4>🔥 Чары Огня</h4>
-                <p>+15% общему урону</p>
-            </div>
-            <button class="card-btn" onclick="buyEnchant('fire')">1K 🟡</button>
-        </div>
-        <div class="card-item">
-            <div class="card-info">
-                <h4>☠️ Чары Яда</h4>
-                <p>+20% к урон от DPS</p>
-            </div>
-            <button class="card-btn" onclick="buyEnchant('poison')">8K 🟡</button>
+            <button class="btn-act" onclick="buyWeapon(1)" id="w1-cost">500 🟡</button>
         </div>
     </div>
 
@@ -199,26 +218,21 @@
     <div id="page-relics" class="page">
         <div class="card-item">
             <div class="card-info">
-                <h4>💎 Камень Бездны</h4>
-                <p>+20% урона за ур.</p>
+                <h4>👑 Корона Вечности</h4>
+                <p>+50% Золота за Уровень</p>
             </div>
-            <button class="card-btn" onclick="buyRelic(1)" id="rel1-cost">5 🔮</button>
-        </div>
-        <div class="card-item">
-            <div class="card-info">
-                <h4>👑 Корона Жадности</h4>
-                <p>+30% золота за ур.</p>
-            </div>
-            <button class="card-btn" onclick="buyRelic(2)" id="rel2-cost">10 🔮</button>
+            <button class="btn-act" onclick="buyRelic(1)">10 🔮</button>
         </div>
     </div>
 
     <!-- 6. ПРЕСТИЖ -->
     <div id="page-prestige" class="page">
-        <div class="card-item" style="background:#1e1035; flex-direction:column; align-items:flex-start; gap:8px; border-color:#6d28d9;">
-            <h4 style="color:#c084fc;">🌌 Очищение Мира (Сброс)</h4>
-            <p style="font-size:10px; color:#d8b4fe;">Сбрасывает Золото, Зоны и Наемников. Дает Осколки Душ для покупки Реликвий и постоянного множителя урона (+5% за Душу).</p>
-            <button class="card-btn" style="width:100%; color:#fff; background:#6d28d9; padding:10px; border:none;" onclick="doPrestige()" id="prestige-btn">Получить +0 🔮</button>
+        <div class="card-item" style="background:#1b0d2a; border-color:#8b5cf6;">
+            <div class="card-info">
+                <h4 style="color:#c084fc">🌌 Перерождение</h4>
+                <p>Сброс ради Душ для ускорения</p>
+            </div>
+            <button class="btn-act" onclick="doReset()" id="reset-btn">Сброс (+0 🔮)</button>
         </div>
     </div>
 
@@ -227,158 +241,157 @@
         tg.expand();
 
         let game = {
-            gold: 0, dpcLvl: 1, dpcCost: 15,
-            mercLvl: 0, mercCost: 60,
-            mageLvl: 0, mageCost: 450,
-            souls: 0, zone: 1, stage: 1,
+            gold: 0, plat: 0, souls: 0,
+            dpcLvl: 1, dpcCost: 15,
+            mercLvl: 0, mercCost: 80,
+            zone: 1, stage: 1,
             mHp: 10, mMaxHp: 10,
             heroClass: 'none',
-            w1: 0, w1Cost: 300,
-            w2: 0, w2Cost: 2500,
-            w3: 0, w3Cost: 20000,
-            encFire: false, encPoison: false,
-            rel1: 0, rel1Cost: 5, rel2: 0, rel2Cost: 10
+            w1: 0, w1Cost: 500,
+            lastFreeCase: 0
         };
 
-        // Текстуры / Спрайты Обычных Моб и БОССОВ
-        const normalMonsters = ['👾', '👹', '💀', '🕷️', '🧟', '🧛', '🗿', '🐺', '🦂', '👻'];
-        const bossMonsters = ['🐉', '👁️', '👿', '🪨', '🔥'];
+        // Защита от Автокликера (CPS Shield)
+        let clickTimes = [];
+        const MAX_CPS = 15; // Максимум 15 кликов в секунду
 
-        function fmt(num) {
-            if (num < 1000) return Math.floor(num);
-            const units = ['K', 'M', 'B', 'T', 'Aa', 'Bb', 'Cc', 'Dd', 'Ee'];
-            let i = -1;
-            while (num >= 1000 && i < units.length - 1) { num /= 1000; i++; }
-            return num.toFixed(2) + units[i];
+        // Текстуры/Спрайты
+        const mobs = ['👾', '👹', '💀', '🕷️', '🧟', '🧛', '🗿', '🐺', '🦂', '👻'];
+        const bosses = ['🐉', '👁️', '👿', '🪨', '🔥', '👑'];
+
+        let combo = 1.0;
+        let comboTimer = null;
+
+        function checkAntiClicker() {
+            const now = Date.now();
+            clickTimes = clickTimes.filter(t => now - t < 1000);
+            clickTimes.push(now);
+
+            if (clickTimes.length > MAX_CPS) {
+                document.getElementById('autoclick-warn').style.display = 'block';
+                tg.HapticFeedback.notificationOccurred('error');
+                return true; // Блокировка
+            } else {
+                document.getElementById('autoclick-warn').style.display = 'none';
+                return false;
+            }
         }
 
-        function showPage(pageId, btn) {
-            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-            document.getElementById('page-' + pageId).classList.add('active');
-            btn.classList.add('active');
-        }
+        function handleTap(e) {
+            if (checkAntiClicker()) return; // Защита сработала
 
-        function getMultiplier() {
-            let mult = 1 + (game.souls * 0.05) + (game.rel1 * 0.20);
-            if (game.encFire) mult *= 1.15;
-            return mult;
+            // Комбо Система
+            combo = Math.min(3.0, combo + 0.05);
+            document.getElementById('combo-txt').innerText = `COMBO x${combo.toFixed(1)}`;
+            clearTimeout(comboTimer);
+            comboTimer = setTimeout(() => { combo = 1.0; updateUI(); }, 1500);
+
+            // Расчет Крита
+            let critChance = game.heroClass === 'rogue' ? 0.30 : 0.05;
+            let isCrit = Math.random() < critChance;
+            let dmg = getDPC() * (isCrit ? (game.heroClass === 'rogue' ? 3 : 2) : 1);
+
+            dealDmg(dmg);
+            tg.HapticFeedback.impactOccurred('light');
         }
 
         function getDPC() {
-            let base = game.dpcLvl + (game.w1 * 10) + (game.w2 * 80) + (game.w3 * 450);
-            let mult = getMultiplier();
-            if (game.heroClass === 'warrior') mult *= 1.25;
-            return Math.floor(base * mult);
+            let base = game.dpcLvl + (game.w1 * 50);
+            let mult = 1 + (game.souls * 0.1);
+            if (game.heroClass === 'warrior') mult *= 1.5;
+            return Math.floor(base * mult * combo);
         }
 
         function getDPS() {
-            let base = (game.mercLvl * 2) + (game.mageLvl * 12);
-            let mult = getMultiplier();
-            if (game.heroClass === 'mage') mult *= 1.40;
-            if (game.encPoison) mult *= 1.20;
+            let base = game.mercLvl * 5;
+            let mult = 1 + (game.souls * 0.1);
+            if (game.heroClass === 'mage') mult *= 2.0;
             return Math.floor(base * mult);
-        }
-
-        function clickMonster() {
-            let dmg = getDPC();
-            dealDmg(dmg);
-            tg.HapticFeedback.impactOccurred('light');
         }
 
         function dealDmg(amt) {
             game.mHp -= amt;
             if (game.mHp <= 0) {
-                let goldMult = 1 + (game.rel2 * 0.30);
-                let reward = Math.floor((game.zone * 4 + game.stage * 3) * goldMult);
+                let reward = Math.floor((game.zone * 10 + game.stage * 5) * (game.heroClass === 'paladin' ? 1.35 : 1.0));
                 game.gold += reward;
+
+                // Дроп платины с Босса
+                if (game.stage === 10) {
+                    if (Math.random() < 0.25 || game.heroClass === 'necro') { game.plat += 1; }
+                }
 
                 game.stage++;
                 if (game.stage > 10) { game.stage = 1; game.zone++; }
 
-                game.mMaxHp = Math.floor(10 * Math.pow(1.55, game.zone - 1) * Math.pow(1.25, game.stage - 1));
+                // Жесткая Геометрическая Прогрессия ХП (Мега Баланс)
+                game.mMaxHp = Math.floor(10 * Math.pow(1.85, game.zone - 1) * Math.pow(1.3, game.stage - 1));
                 game.mHp = game.mMaxHp;
 
-                // Обновление скина и визуала
+                // Обновление скинов мобов
                 const card = document.getElementById('m-card');
                 if (game.stage === 10) {
-                    card.classList.add('boss-mode');
-                    document.getElementById('m-target').innerText = bossMonsters[game.zone % bossMonsters.length];
-                    document.getElementById('m-name').innerText = 'ДРЕВНИЙ БОСС ' + game.zone;
+                    card.classList.add('boss');
+                    document.getElementById('m-target').innerText = bosses[game.zone % bosses.length];
+                    document.getElementById('m-name').innerText = 'БОСС ЗОНЫ ' + game.zone;
                 } else {
-                    card.classList.remove('boss-mode');
-                    document.getElementById('m-target').innerText = normalMonsters[(game.zone + game.stage) % normalMonsters.length];
+                    card.classList.remove('boss');
+                    document.getElementById('m-target').innerText = mobs[(game.zone + game.stage) % mobs.length];
                     document.getElementById('m-name').innerText = 'Монстр Зоны ' + game.zone;
                 }
             }
             updateUI();
         }
 
+        // Авто-DPS
         setInterval(() => {
             let dps = getDPS();
             if (dps > 0) dealDmg(dps / 10);
         }, 100);
 
-        function buyDPC() { if (game.gold >= game.dpcCost) { game.gold -= game.dpcCost; game.dpcLvl++; game.dpcCost = Math.floor(game.dpcCost * 1.25); updateUI(); } }
-        function buyMerc() { if (game.gold >= game.mercCost) { game.gold -= game.mercCost; game.mercLvl++; game.mercCost = Math.floor(game.mercCost * 1.28); updateUI(); } }
-        function buyMage() { if (game.gold >= game.mageCost) { game.gold -= game.mageCost; game.mageLvl++; game.mageCost = Math.floor(game.mageCost * 1.32); updateUI(); } }
-        function selectClass(c) { game.heroClass = c; alert('Класс выбран!'); updateUI(); }
-        function upgradeWeapon(w) {
-            if (w === 1 && game.gold >= game.w1Cost) { game.gold -= game.w1Cost; game.w1++; game.w1Cost = Math.floor(game.w1Cost * 1.3); }
-            if (w === 2 && game.gold >= game.w2Cost) { game.gold -= game.w2Cost; game.w2++; game.w2Cost = Math.floor(game.w2Cost * 1.35); }
-            if (w === 3 && game.gold >= game.w3Cost) { game.gold -= game.w3Cost; game.w3++; game.w3Cost = Math.floor(game.w3Cost * 1.4); }
+        function openCase(type) {
+            if (type === 'free') {
+                const now = Date.now();
+                if (now - game.lastFreeCase < 600000) return alert('Кейс еще на кулдауне!');
+                game.lastFreeCase = now;
+                game.gold += 1000 * game.zone;
+                alert(`Вы выиграли ${1000 * game.zone} Золота!`);
+            } else if (type === 'plat') {
+                if (game.plat < 10) return alert('Не хватает Платины!');
+                game.plat -= 10;
+                game.souls += 5;
+                alert('Вы выиграли +5 Душ!');
+            }
             updateUI();
         }
-        function buyEnchant(type) {
-            if (type === 'fire' && !game.encFire && game.gold >= 1000) { game.gold -= 1000; game.encFire = true; }
-            if (type === 'poison' && !game.encPoison && game.gold >= 8000) { game.gold -= 8000; game.encPoison = true; }
-            updateUI();
-        }
-        function buyRelic(r) {
-            if (r === 1 && game.souls >= game.rel1Cost) { game.souls -= game.rel1Cost; game.rel1++; game.rel1Cost = Math.floor(game.rel1Cost * 1.8); }
-            if (r === 2 && game.souls >= game.rel2Cost) { game.souls -= game.rel2Cost; game.rel2++; game.rel2Cost = Math.floor(game.rel2Cost * 2.0); }
-            updateUI();
-        }
-        function doPrestige() {
-            let soulsGain = Math.floor(Math.sqrt(game.gold / 5000)) + (game.zone - 1);
-            if (soulsGain < 1) return alert('Нужно продвинуться дальше для сброса!');
-            game.souls += soulsGain; game.gold = 0; game.dpcLvl = 1; game.dpcCost = 15;
-            game.mercLvl = 0; game.mercCost = 60; game.mageLvl = 0; game.mageCost = 450;
-            game.w1 = 0; game.w1Cost = 300; game.w2 = 0; game.w2Cost = 2500; game.w3 = 0; game.w3Cost = 20000;
-            game.zone = 1; game.stage = 1; game.mHp = 10; game.mMaxHp = 10;
-            updateUI();
+
+        function buyDPC() { if (game.gold >= game.dpcCost) { game.gold -= game.dpcCost; game.dpcLvl++; game.dpcCost = Math.floor(game.dpcCost * 1.35); updateUI(); } }
+        function buyMerc() { if (game.gold >= game.mercCost) { game.gold -= game.mercCost; game.mercLvl++; game.mercCost = Math.floor(game.mercCost * 1.40); updateUI(); } }
+        function selectClass(c) { game.heroClass = c; alert('Класс успешно активирован!'); updateUI(); }
+
+        function showPage(pId, btn) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById('page-' + pId).classList.add('active');
+            btn.classList.add('active');
         }
 
         function updateUI() {
-            document.getElementById('gold').innerText = fmt(game.gold);
-            document.getElementById('dpc').innerText = fmt(getDPC());
-            document.getElementById('dps').innerText = fmt(getDPS());
-            document.getElementById('souls').innerText = fmt(game.souls);
+            document.getElementById('gold').innerText = Math.floor(game.gold);
+            document.getElementById('plat').innerText = game.plat;
+            document.getElementById('souls').innerText = game.souls;
+            document.getElementById('dpc').innerText = getDPC();
+            document.getElementById('dps').innerText = getDPS();
 
             document.getElementById('zone-txt').innerText = `ЗОНА ${game.zone}`;
             document.getElementById('stage-txt').innerText = `ЭТАЖ ${game.stage}/10`;
-            document.getElementById('hp-txt').innerText = `${fmt(game.mHp)} / ${fmt(game.mMaxHp)} HP`;
-            document.getElementById('hp-fill').style.width = Math.max(0, (game.mHp / game.mMaxHp) * 100) + '%';
+            document.getElementById('hp-txt').innerText = `${Math.floor(game.mHp)} / ${Math.floor(game.mMaxHp)} HP`;
+            document.getElementById('hp-bar').style.width = Math.max(0, (game.mHp / game.mMaxHp) * 100) + '%';
 
-            document.getElementById('dpc-cost').innerText = fmt(game.dpcCost) + ' 🟡';
+            document.getElementById('dpc-cost').innerText = game.dpcCost + ' 🟡';
             document.getElementById('dpc-lvl').innerText = `Уровень: ${game.dpcLvl}`;
-            document.getElementById('merc-cost').innerText = fmt(game.mercCost) + ' 🟡';
+            document.getElementById('merc-cost').innerText = game.mercCost + ' 🟡';
             document.getElementById('merc-lvl').innerText = `Нанято: ${game.mercLvl}`;
-            document.getElementById('mage-cost').innerText = fmt(game.mageCost) + ' 🟡';
-            document.getElementById('mage-lvl').innerText = `Нанято: ${game.mageLvl}`;
-
-            document.getElementById('w1-cost').innerText = fmt(game.w1Cost) + ' 🟡';
-            document.getElementById('w1-lvl').innerText = `Уровень: ${game.w1}`;
-            document.getElementById('w2-cost').innerText = fmt(game.w2Cost) + ' 🟡';
-            document.getElementById('w2-lvl').innerText = `Уровень: ${game.w2}`;
-            document.getElementById('w3-cost').innerText = fmt(game.w3Cost) + ' 🟡';
-            document.getElementById('w3-lvl').innerText = `Уровень: ${game.w3}`;
-
-            document.getElementById('rel1-cost').innerText = fmt(game.rel1Cost) + ' 🔮';
-            document.getElementById('rel2-cost').innerText = fmt(game.rel2Cost) + ' 🔮';
-
-            let soulsGain = Math.floor(Math.sqrt(game.gold / 5000)) + (game.zone - 1);
-            document.getElementById('prestige-btn').innerText = `Получить +${fmt(soulsGain)} 🔮`;
+            document.getElementById('combo-txt').innerText = `COMBO x${combo.toFixed(1)}`;
         }
 
         updateUI();
