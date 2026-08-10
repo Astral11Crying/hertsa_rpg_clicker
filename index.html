@@ -3,16 +3,16 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-    <title>Hertsa Pixel RPG v8</title>
+    <title>Hertsa Pixel Engine v9</title>
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <style>
         :root {
-            --bg: #07080a;
-            --card: #111420;
-            --border: #22283a;
-            --hp-player: #22c55e;
-            --hp-mob: #ef4444;
-            --gold: #f59e0b;
+            --bg: #050608;
+            --card: #0e111b;
+            --card-border: #1a2032;
+            --hp-player: #10b981;
+            --hp-mob: #f43f5e;
+            --gold: #fbbf24;
             --plat: #06b6d4;
             --mana: #3b82f6;
             --purple: #a855f7;
@@ -20,40 +20,58 @@
             --muted: #64748b;
         }
 
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Courier New', monospace; user-select: none; }
-        body { background: var(--bg); color: var(--text); padding: 8px; display: flex; flex-direction: column; align-items: center; min-height: 100vh; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Courier New', Courier, monospace; user-select: none; }
+        body { background: var(--bg); color: var(--text); padding: 8px; display: flex; flex-direction: column; align-items: center; min-height: 100vh; overflow-x: hidden; }
 
-        .stats-bar { width: 100%; max-width: 420px; background: #0c0f1a; border: 2px solid var(--border); padding: 8px; border-radius: 10px; margin-bottom: 6px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+        /* Верхняя панель ресурсов */
+        .stats-bar { width: 100%; max-width: 440px; background: #090c15; border: 2px solid var(--card-border); padding: 8px 10px; border-radius: 12px; margin-bottom: 6px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; box-shadow: 0 4px 20px rgba(0,0,0,0.8); }
         .stat-item span { color: var(--muted); font-size: 8px; font-weight: bold; display: block; }
-        .stat-item b { font-size: 11px; }
+        .stat-item b { font-size: 11px; font-weight: 800; }
 
-        .tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px; width: 100%; max-width: 420px; margin-bottom: 6px; }
-        .tab-btn { padding: 8px 0; background: var(--card); border: 1px solid var(--border); color: var(--muted); border-radius: 6px; font-size: 9px; font-weight: bold; cursor: pointer; }
-        .tab-btn.active { color: #fff; background: #1e2638; border-color: var(--plat); }
+        /* Навигация */
+        .tabs { display: grid; grid-template-columns: repeat(6, 1fr); gap: 2px; width: 100%; max-width: 440px; margin-bottom: 6px; }
+        .tab-btn { padding: 8px 0; background: var(--card); border: 1px solid var(--card-border); color: var(--muted); border-radius: 6px; font-size: 8px; font-weight: 800; cursor: pointer; transition: all 0.15s; }
+        .tab-btn.active { color: #fff; background: #1a2238; border-color: var(--plat); box-shadow: 0 0 10px rgba(6,182,212,0.3); }
 
-        .page { display: none; width: 100%; max-width: 420px; flex-direction: column; gap: 6px; }
+        .page { display: none; width: 100%; max-width: 440px; flex-direction: column; gap: 6px; }
         .page.active { display: flex; }
 
-        .battle-container { width: 100%; max-width: 420px; background: #000; border: 2px solid var(--border); border-radius: 12px; position: relative; overflow: hidden; }
-        canvas { display: block; width: 100%; height: 210px; image-rendering: pixelated; cursor: pointer; }
+        /* Игровой Canvas */
+        .battle-container { width: 100%; max-width: 440px; background: #000; border: 2px solid var(--card-border); border-radius: 14px; position: relative; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.9); }
+        canvas { display: block; width: 100%; height: 220px; image-rendering: pixelated; cursor: pointer; }
 
-        .bars-box { padding: 8px 10px; background: #0a0d17; border-top: 1px solid var(--border); }
-        .bar-bg { width: 100%; height: 8px; background: #161b2a; border-radius: 4px; overflow: hidden; margin-top: 2px; }
-        .bar-fill { height: 100%; transition: width 0.1s; }
+        /* Полоски состояния */
+        .bars-box { padding: 10px; background: #080a12; border-top: 2px solid var(--card-border); }
+        .bar-wrapper { margin-bottom: 4px; }
+        .bar-label { display: flex; justify-content: space-between; font-size: 8px; font-weight: bold; margin-bottom: 2px; }
+        .bar-bg { width: 100%; height: 8px; background: #131726; border-radius: 4px; overflow: hidden; border: 1px solid rgba(255,255,255,0.05); }
+        .bar-fill { height: 100%; transition: width 0.1s linear; }
 
+        /* Панель скиллов */
         .skills-bar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; width: 100%; margin-top: 4px; }
-        .skill-btn { background: #161b2b; border: 1px solid #2d3752; color: #fff; padding: 8px 2px; border-radius: 6px; font-size: 8px; font-weight: bold; cursor: pointer; }
+        .skill-btn { background: #121626; border: 1px solid #252e48; color: #fff; padding: 8px 4px; border-radius: 8px; font-size: 8px; font-weight: bold; cursor: pointer; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+        .skill-btn:active { transform: scale(0.96); }
+        .skill-btn:disabled { opacity: 0.3; }
 
-        .card-item { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px; display: flex; justify-content: space-between; align-items: center; }
-        .card-info h4 { font-size: 11px; }
+        /* Карточки апгрейдов */
+        .card-item { background: var(--card); border: 1px solid var(--card-border); border-radius: 10px; padding: 10px; display: flex; justify-content: space-between; align-items: center; }
+        .card-info h4 { font-size: 11px; color: #fff; }
         .card-info p { font-size: 8px; color: var(--muted); margin-top: 2px; }
-        .btn-act { background: #1e273c; border: 1px solid #364468; color: var(--gold); padding: 6px 10px; border-radius: 6px; font-size: 9px; font-weight: bold; cursor: pointer; }
+        .btn-act { background: #182035; border: 1px solid #2e3a5c; color: var(--gold); padding: 8px 12px; border-radius: 6px; font-size: 9px; font-weight: bold; cursor: pointer; }
+        .btn-act:active { transform: scale(0.95); }
 
-        #game-over-overlay { position: absolute; inset: 0; background: rgba(0,0,0,0.85); display: none; flex-direction: column; align-items: center; justify-content: center; gap: 10px; z-index: 10; }
+        /* Оверлей Game Over */
+        #game-over-overlay { position: absolute; inset: 0; background: rgba(5, 5, 8, 0.9); display: none; flex-direction: column; align-items: center; justify-content: center; gap: 12px; z-index: 20; }
+
+        /* Инвентарь */
+        .inventory-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; width: 100%; }
+        .inv-slot { width: 100%; height: 60px; background: #0a0d17; border: 1px dashed var(--card-border); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 10px; cursor: pointer; flex-direction: column; gap: 2px; }
+        .inv-slot.equipped { border-style: solid; border-color: var(--plat); background: #10172a; }
     </style>
 </head>
 <body>
 
+    <!-- Верхние показатели -->
     <div class="stats-bar">
         <div class="stat-item"><span>ЗОЛОТО</span><b id="gold" style="color:var(--gold)">0</b></div>
         <div class="stat-item"><span>ПЛАТИНА</span><b id="plat" style="color:var(--plat)">0</b></div>
@@ -63,242 +81,418 @@
         <div class="stat-item"><span>МАНА</span><b id="mana-txt" style="color:var(--mana)">50/50</b></div>
     </div>
 
+    <!-- Вкладки меню -->
     <div class="tabs">
         <button class="tab-btn active" onclick="showPage('arena', this)">⚔️ БОЙ</button>
         <button class="tab-btn" onclick="showPage('hero', this)">🧙 ГЕРОИ</button>
+        <button class="tab-btn" onclick="showPage('inv', this)">🎒 ШМОТ</button>
         <button class="tab-btn" onclick="showPage('enchants', this)">✨ ЧАРЫ</button>
-        <button class="tab-btn" onclick="showPage('heal', this)">🧪 ЗЕЛЬЯ</button>
+        <button class="tab-btn" onclick="showPage('alch', this)">🧪 ЗЕЛЬЯ</button>
         <button class="tab-btn" onclick="showPage('prestige', this)">🌌 СБРОС</button>
     </div>
 
-    <!-- АРЕНА -->
+    <!-- 1. АРЕНА (CANVAS ENGINE) -->
     <div id="page-arena" class="page active">
         <div class="battle-container">
             <div id="game-over-overlay">
-                <h2 style="color:#ef4444; font-size:20px;">ВЫ ПОГИБЛИ!</h2>
-                <button class="btn-act" onclick="respawnPlayer()" style="padding:10px 16px; font-size:12px;">Воскреснуть</button>
+                <h2 style="color:#f43f5e; font-size:22px; text-shadow: 0 0 10px #f43f5e;">ВЫ ПОГИБЛИ</h2>
+                <p style="font-size:9px; color:var(--muted);">Моб оказался сильнее...</p>
+                <button class="btn-act" onclick="respawnPlayer()" style="padding:10px 20px; font-size:11px; background:#f43f5e; color:#fff; border:none;">Воскреснуть</button>
             </div>
-            <canvas id="battleCanvas" width="400" height="210" onclick="handleTap(event)"></canvas>
-            
+
+            <canvas id="battleCanvas" width="440" height="220" onclick="handleCanvasClick(event)"></canvas>
+
             <div class="bars-box">
                 <!-- HP Героя -->
-                <div style="display:flex; justify-content:space-between; font-size:8px;">
-                    <span style="color:var(--hp-player)">ГЕРОЙ HP</span>
-                    <span id="player-hp-txt" style="color:var(--hp-player); font-weight:bold;">100/100</span>
+                <div class="bar-wrapper">
+                    <div class="bar-label">
+                        <span style="color:var(--hp-player)">ЗДОРОВЬЕ ГЕРОЯ</span>
+                        <span id="player-hp-txt" style="color:var(--hp-player);">100/100</span>
+                    </div>
+                    <div class="bar-bg"><div class="bar-fill" id="player-hp-bar" style="background:var(--hp-player); width:100%;"></div></div>
                 </div>
-                <div class="bar-bg"><div class="bar-fill" id="player-hp-bar" style="background:var(--hp-player); width:100%;"></div></div>
 
                 <!-- HP Моба -->
-                <div style="display:flex; justify-content:space-between; font-size:8px; margin-top:4px;">
-                    <span id="zone-txt" style="color:var(--muted)">ЗОНА 1</span>
-                    <span id="mob-hp-txt" style="color:var(--hp-mob); font-weight:bold;">10/10 HP</span>
-                    <span id="stage-txt" style="color:var(--gold)">ЭТАЖ 1/10</span>
+                <div class="bar-wrapper">
+                    <div class="bar-label">
+                        <span id="zone-txt" style="color:var(--muted)">ЗОНА 1</span>
+                        <span id="mob-hp-txt" style="color:var(--hp-mob);">10/10 HP</span>
+                        <span id="stage-txt" style="color:var(--gold)">ЭТАЖ 1/10</span>
+                    </div>
+                    <div class="bar-bg"><div class="bar-fill" id="mob-hp-bar" style="background:var(--hp-mob); width:100%;"></div></div>
                 </div>
-                <div class="bar-bg"><div class="bar-fill" id="mob-hp-bar" style="background:var(--hp-mob); width:100%;"></div></div>
 
                 <!-- Шкала Маны -->
-                <div class="bar-bg" style="height:3px; margin-top:3px;"><div class="bar-fill" id="mana-bar" style="background:var(--mana); width:100%;"></div></div>
+                <div class="bar-bg" style="height:4px; margin-top:4px;"><div class="bar-fill" id="mana-bar" style="background:var(--mana); width:100%;"></div></div>
             </div>
         </div>
 
-        <div class="skills-bar">
-            <button class="skill-btn" onclick="useSkill(0)">🔥 Атака (10 MP)</button>
-            <button class="skill-btn" onclick="useSkill(1)">🛡️ Щит (20 MP)</button>
-            <button class="skill-btn" onclick="useSkill(2)">💚 Лечение (30 MP)</button>
+        <div class="skills-bar" id="skills-bar-box">
+            <!-- Динамические скиллы -->
         </div>
 
         <div class="card-item" style="margin-top:2px;">
             <div class="card-info">
-                <h4>⚡ Сила Кликов</h4>
+                <h4>⚡ Сила Удара</h4>
                 <p id="dpc-lvl">Уровень: 1</p>
             </div>
             <button class="btn-act" onclick="buyDPC()" id="dpc-cost">15 🟡</button>
         </div>
+
+        <div class="card-item">
+            <div class="card-info">
+                <h4>🛡️ Наемник (Авто-DPS)</h4>
+                <p id="merc-lvl">Нанято: 0</p>
+            </div>
+            <button class="btn-act" onclick="buyMerc()" id="merc-cost">80 🟡</button>
+        </div>
     </div>
 
-    <!-- ВЫБОР ГЕРОЯ -->
+    <!-- 2. ГЕРОИ -->
     <div id="page-hero" class="page">
-        <div class="card-item" onclick="setHero('warrior')">
+        <div class="card-item" onclick="selectHero('warrior')">
             <div class="card-info">
-                <h4 style="color:#ef4444">Пиксельный Воин</h4>
-                <p>Высокое HP, физический ближний урон.</p>
+                <h4 style="color:#f43f5e">🗡️ Рыцарь Тьмы</h4>
+                <p>Физический урон, высокий запас HP и защита.</p>
             </div>
-            <button class="btn-act">Выбрать</button>
+            <button class="btn-act" id="btn-hero-warrior">Выбран</button>
         </div>
-        <div class="card-item" onclick="setHero('mage')">
+
+        <div class="card-item" onclick="selectHero('mage')">
             <div class="card-info">
-                <h4 style="color:#3b82f6">Пиксельный Маг</h4>
-                <p>Высокая Мана, магия дальнего боя.</p>
+                <h4 style="color:#3b82f6">🔮 Маг Астрала</h4>
+                <p>Огненные шары, большой манапул, фаерболы на Canvas.</p>
             </div>
-            <button class="btn-act">Выбрать</button>
+            <button class="btn-act" id="btn-hero-mage">Выбрать</button>
+        </div>
+
+        <div class="card-item" onclick="selectHero('necro')">
+            <div class="card-info">
+                <h4 style="color:#a855f7">☠️ Повелитель Костей</h4>
+                <p>Высыхание маны, призыв черепов и проклятия.</p>
+            </div>
+            <button class="btn-act" id="btn-hero-necro">Выбрать</button>
         </div>
     </div>
 
-    <!-- ЗЕЛЬЯ -->
-    <div id="page-heal" class="page">
-        <div class="card-item">
-            <div class="card-info">
-                <h4>🧪 Малое Зелье Здоровья</h4>
-                <p>Восстанавливает +50 HP</p>
+    <!-- 3. ИНВЕНТАРЬ -->
+    <div id="page-inv" class="page">
+        <h4 style="font-size:11px; margin-bottom:4px;">Экипировка (Нажми для смены):</h4>
+        <div class="inventory-grid">
+            <div class="inv-slot equipped" onclick="toggleItem('weapon')">
+                <span style="font-size:16px;">🗡️</span>
+                <span id="weapon-txt" style="font-size:7px; color:var(--gold);">Меч +10</span>
             </div>
-            <button class="btn-act" onclick="buyHealPotion()">30 🟡</button>
+            <div class="inv-slot" onclick="toggleItem('shield')">
+                <span style="font-size:16px;">🛡️</span>
+                <span id="shield-txt" style="font-size:7px; color:var(--muted);">Пусто</span>
+            </div>
+            <div class="inv-slot" onclick="toggleItem('ring')">
+                <span style="font-size:16px;">💍</span>
+                <span id="ring-txt" style="font-size:7px; color:var(--muted);">Пусто</span>
+            </div>
+            <div class="inv-slot" onclick="toggleItem('amulet')">
+                <span style="font-size:16px;">📿</span>
+                <span id="amulet-txt" style="font-size:7px; color:var(--muted);">Пусто</span>
+            </div>
         </div>
     </div>
 
-    <!-- ЧАРЫ -->
+    <!-- 4. ЧАРЫ -->
     <div id="page-enchants" class="page">
-        <div class="card-item">
-            <div class="card-info">
-                <h4>✨ Пиксельная Броня</h4>
-                <p>-10% получаемого урона</p>
-            </div>
-            <button class="btn-act" onclick="alert('Куплено!')">200 🟡</button>
+        <div id="enchants-tree" style="display:flex; flex-direction:column; gap:6px;">
+            <!-- Динамически рендерится в JS -->
         </div>
     </div>
 
-    <!-- ПРЕСТИЖ -->
-    <div id="page-prestige" class="page">
+    <!-- 5. АЛХИМИЯ -->
+    <div id="page-alch" class="page">
         <div class="card-item">
             <div class="card-info">
-                <h4 style="color:#a855f7">🌌 Перерождение</h4>
-                <p>Сброс мира ради Душ</p>
+                <h4>🧪 Зелье Здоровья</h4>
+                <p>Мгновенно восстанавливает +60 HP</p>
+            </div>
+            <button class="btn-act" onclick="usePotion('hp')">40 🟡</button>
+        </div>
+        <div class="card-item">
+            <div class="card-info">
+                <h4>💧 Эликсир Маны</h4>
+                <p>Восстанавливает +40 MP</p>
+            </div>
+            <button class="btn-act" onclick="usePotion('mana')">30 🟡</button>
+        </div>
+    </div>
+
+    <!-- 6. ПРЕСТИЖ -->
+    <div id="page-prestige" class="page">
+        <div class="card-item" style="background:#150a24; border-color:#a855f7;">
+            <div class="card-info">
+                <h4 style="color:#c084fc">🌌 Перерождение</h4>
+                <p>Сброс прогресса ради Душ (+5% урона за Душу)</p>
             </div>
             <button class="btn-act" onclick="doReset()" id="reset-btn">Сброс (+0 🔮)</button>
         </div>
     </div>
 
     <script>
+        // Инициализация WebApp
         const tg = window.Telegram.WebApp;
         tg.expand();
 
         const canvas = document.getElementById('battleCanvas');
         const ctx = canvas.getContext('2d');
 
+        // Звуковой движок (Web Audio API) без сторонних звуковых файлов
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        function playSound(freq, type, duration) {
+            try {
+                let osc = audioCtx.createOscillator();
+                let gain = audioCtx.createGain();
+                osc.type = type || 'sine';
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + duration);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + duration);
+            } catch(e) {}
+        }
+
+        // Состояние игры
         let game = {
             gold: 0, plat: 0, souls: 0,
             dpcLvl: 1, dpcCost: 15,
+            mercLvl: 0, mercCost: 80,
             zone: 1, stage: 1,
             pHp: 100, pMaxHp: 100,
             mHp: 10, mMaxHp: 10,
             mana: 50, maxMana: 50,
             hero: 'warrior',
-            isDead: false
+            isDead: false,
+            inv: { weapon: true, shield: false, ring: false, amulet: false }
         };
 
-        let damageTexts = [];
-        let mobShake = 0, playerShake = 0;
-
-        // Генератор пиксельного Черепа (Pixel Art Grid 12x12 по твоему скрину)
-        const skullPixelMap = [
-            [0,0,0,0,1,1,1,1,0,0,0,0],
-            [0,0,1,1,2,2,2,2,1,1,0,0],
-            [0,1,2,2,2,2,2,2,2,2,1,0],
-            [1,2,2,2,2,2,2,2,2,3,2,1],
-            [1,2,2,0,0,2,2,0,0,2,2,1],
-            [1,2,2,0,0,2,2,0,0,2,2,1],
-            [1,2,2,2,2,2,0,2,2,2,3,1],
-            [0,1,2,2,2,2,0,2,2,2,1,0],
-            [0,1,2,2,2,2,2,2,2,3,1,0],
-            [0,0,1,1,0,0,0,0,1,1,0,0],
-            [0,0,1,2,1,2,1,2,1,1,0,0],
-            [0,0,1,1,1,1,1,1,1,1,0,0]
+        // Пиксельная Матрица 16x16: Череп
+        const spriteSkull = [
+            [0,0,0,0,1,1,1,1,1,1,0,0,0,0,0,0],
+            [0,0,0,1,2,2,2,2,2,2,1,0,0,0,0,0],
+            [0,0,1,2,2,2,2,2,2,2,2,1,0,0,0,0],
+            [0,1,2,2,2,2,2,2,2,2,2,2,1,0,0,0],
+            [0,1,2,2,0,0,2,2,0,0,2,2,1,0,0,0],
+            [0,1,2,2,0,0,2,2,0,0,2,2,1,0,0,0],
+            [0,1,2,2,2,2,2,2,2,2,2,2,1,0,0,0],
+            [0,0,1,2,2,2,0,0,2,2,2,1,0,0,0,0],
+            [0,0,0,1,2,2,2,2,2,2,1,0,0,0,0,0],
+            [0,0,0,1,1,0,1,0,1,1,1,0,0,0,0,0],
+            [0,0,0,1,2,1,2,1,2,2,1,0,0,0,0,0],
+            [0,0,0,1,1,1,1,1,1,1,1,0,0,0,0,0]
         ];
 
-        // Отрисовка Pixel Art матрицы
-        function drawPixelSprite(map, x, y, pixelSize) {
+        // Пиксельная Матрица: Герой Воин
+        const spriteWarrior = [
+            [0,0,0,0,1,1,1,1,0,0,0,0,0,0,0,0],
+            [0,0,0,1,3,3,3,3,1,0,0,0,0,0,0,0],
+            [0,0,0,1,3,4,3,4,1,0,0,0,0,0,0,0],
+            [0,0,0,1,3,3,3,3,1,0,0,0,1,1,0,0],
+            [0,0,1,1,5,5,5,5,1,1,0,1,2,2,1,0],
+            [0,1,2,1,5,5,5,5,1,2,1,0,1,2,1,0],
+            [0,1,2,1,5,5,5,5,1,2,1,0,0,1,1,0],
+            [0,0,1,1,5,5,5,5,1,1,0,0,0,1,0,0],
+            [0,0,0,1,1,1,1,1,1,0,0,0,0,1,0,0],
+            [0,0,0,1,2,1,0,1,2,1,0,0,0,0,0,0],
+            [0,0,0,1,2,1,0,1,2,1,0,0,0,0,0,0]
+        ];
+
+        let projectiles = [];
+        let particles = [];
+        let damageTexts = [];
+        let screenShake = 0;
+        let mobTimer = 0;
+
+        // Рисование пиксельных матриц
+        function drawPixelMap(map, x, y, size, colorPalette) {
             for (let r = 0; r < map.length; r++) {
                 for (let c = 0; c < map[r].length; c++) {
                     let val = map[r][c];
-                    if (val === 0) continue; // Прозрачный
-
-                    if (val === 1) ctx.fillStyle = '#1c1917'; // Контур (темно-коричневый)
-                    else if (val === 2) ctx.fillStyle = '#facc15'; // Желтый череп
-                    else if (val === 3) ctx.fillStyle = '#eab308'; // Тень
-
-                    ctx.fillRect(x + c * pixelSize, y + r * pixelSize, pixelSize, pixelSize);
+                    if (val === 0) continue;
+                    ctx.fillStyle = colorPalette[val] || '#fff';
+                    ctx.fillRect(x + c * size, y + r * size, size, size);
                 }
             }
         }
 
-        // Рендер кадров Canvas
-        function renderLoop() {
-            ctx.fillStyle = '#090b10';
+        // Основной Игровой Движок Canvas (Render Loop)
+        function renderEngine() {
+            // Фон арены
+            ctx.fillStyle = game.zone % 2 === 0 ? '#06080e' : '#0e0608';
             ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-            // Пол
-            ctx.fillStyle = '#141a26';
-            ctx.fillRect(0, 150, canvas.width, 60);
+            ctx.save();
+            if (screenShake > 0) {
+                ctx.translate((Math.random() - 0.5) * screenShake, (Math.random() - 0.5) * screenShake);
+                screenShake *= 0.85;
+            }
 
-            // Тряска Игрока
-            let pX = 50 + (playerShake > 0 ? (Math.random() * 4 - 2) : 0);
-            if (playerShake > 0) playerShake--;
+            // Платформа (Пол)
+            ctx.fillStyle = '#121724';
+            ctx.fillRect(0, 155, canvas.width, 65);
+            ctx.strokeStyle = '#20293d';
+            ctx.strokeRect(0, 155, canvas.width, 65);
 
-            // Тряска Мобы
-            let mX = 270 + (mobShake > 0 ? (Math.random() * 6 - 3) : 0);
-            if (mobShake > 0) mobShake--;
+            // Отрисовка Героя
+            const warriorPalette = { 1: '#111827', 2: '#9ca3af', 3: '#f87171', 4: '#000', 5: '#ef4444' };
+            drawPixelMap(spriteWarrior, 50, 85, 5, warriorPalette);
 
-            // 1. Отрисовка Пиксельного Игрока
-            ctx.fillStyle = game.hero === 'warrior' ? '#ef4444' : '#3b82f6';
-            ctx.fillRect(pX, 100, 32, 48); // Пиксельный прямоугольный аватар
-            ctx.fillStyle = '#000';
-            ctx.fillRect(pX + 20, 108, 6, 6); // Глаз
+            // Отрисовка Мобы
+            const skullPalette = { 1: '#090a0f', 2: '#facc15' };
+            drawPixelMap(spriteSkull, 280, 80, 5, skullPalette);
 
-            // 2. Отрисовка Пиксельного Мобы (Череп с твоего скрина)
-            drawPixelSprite(skullPixelMap, mX, 85, 5);
+            // Отрисовка и Физика Снарядов (Фаерболы)
+            projectiles.forEach((p, index) => {
+                ctx.fillStyle = p.color;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                ctx.fill();
 
-            // 3. Вылетающий Урон
-            damageTexts.forEach((d, i) => {
-                ctx.fillStyle = d.color;
-                ctx.font = '800 14px "Courier New"';
-                ctx.fillText(d.txt, d.x, d.y);
-                d.y -= 1;
-                d.alpha -= 0.02;
-                if (d.alpha <= 0) damageTexts.splice(i, 1);
+                // Хвост из частиц
+                particles.push({ x: p.x, y: p.y, vx: -Math.random() * 2, vy: (Math.random() - 0.5) * 2, size: 2, color: p.color, alpha: 1.0 });
+
+                p.x += p.vx;
+                if (p.x >= 290) {
+                    projectiles.splice(index, 1);
+                    screenShake = 8;
+                    spawnExplosion(290, p.y, p.color);
+                    playSound(150, 'sawtooth', 0.1);
+                }
             });
 
-            requestAnimationFrame(renderLoop);
+            // Система Частиц (Particles)
+            particles.forEach((part, index) => {
+                ctx.fillStyle = part.color;
+                ctx.globalAlpha = part.alpha;
+                ctx.fillRect(part.x, part.y, part.size, part.size);
+
+                part.x += part.vx;
+                part.y += part.vy;
+                part.alpha -= 0.03;
+
+                if (part.alpha <= 0) particles.splice(index, 1);
+            });
+            ctx.globalAlpha = 1.0;
+
+            // Вылетающий Урон (Floating Numbers)
+            damageTexts.forEach((d, index) => {
+                ctx.fillStyle = d.color;
+                ctx.font = '800 15px "Courier New"';
+                ctx.fillText(d.text, d.x, d.y);
+                d.y -= 1.1;
+                d.alpha -= 0.02;
+                if (d.alpha <= 0) damageTexts.splice(index, 1);
+            });
+
+            ctx.restore();
+            requestAnimationFrame(renderEngine);
         }
 
-        // Атака кликом
-        function handleTap(e) {
+        function spawnExplosion(x, y, color) {
+            for (let i = 0; i < 12; i++) {
+                particles.push({
+                    x: x, y: y,
+                    vx: (Math.random() - 0.5) * 8,
+                    vy: (Math.random() - 0.5) * 8,
+                    size: 3, color: color, alpha: 1.0
+                });
+            }
+        }
+
+        // Клик по Canvas (Атака игрока)
+        function handleCanvasClick(e) {
             if (game.isDead) return;
 
-            let dmg = game.dpcLvl;
-            game.mHp -= dmg;
-            mobShake = 5;
+            let dmg = getDPC();
+            let isCrit = Math.random() < 0.2;
+            if (isCrit) dmg *= 2;
 
-            damageTexts.push({ txt: '-' + dmg, x: 290 + Math.random() * 20, y: 80, color: '#facc15', alpha: 1.0 });
+            // Анимация снаряда
+            let color = game.hero === 'mage' ? '#3b82f6' : (game.hero === 'necro' ? '#a855f7' : '#fbbf24');
+            projectiles.push({ x: 90, y: 110, vx: 16, size: isCrit ? 8 : 5, color: color });
 
-            if (game.mHp <= 0) mobKilled();
-            updateUI();
+            damageTexts.push({ text: (isCrit ? 'КРИТ! -' : '-') + dmg, x: 290 + Math.random() * 20, y: 80, color: isCrit ? '#f43f5e' : '#fbbf24', alpha: 1.0 });
+
+            dealDamageToMob(dmg);
+            playSound(300, 'square', 0.05);
             tg.HapticFeedback.impactOccurred('light');
         }
 
-        // Ответная атака моба по игроку
+        function dealDamageToMob(amt) {
+            game.mHp -= amt;
+            if (game.mHp <= 0) {
+                game.gold += game.zone * 12 + game.stage * 4;
+                if (game.stage === 10) game.plat += 1;
+
+                game.stage++;
+                if (game.stage > 10) { game.stage = 1; game.zone++; }
+
+                game.mMaxHp = Math.floor(10 * Math.pow(1.6, game.zone - 1) * Math.pow(1.2, game.stage - 1));
+                game.mHp = game.mMaxHp;
+            }
+            updateUI();
+        }
+
+        // Атака моба по герою (Таймер)
         setInterval(() => {
             if (game.isDead) return;
 
-            let mobDmg = Math.floor(game.zone * 3 + game.stage * 1.5);
-            game.pHp -= mobDmg;
-            playerShake = 6;
+            let mobDmg = Math.floor(game.zone * 2.5 + game.stage * 1.2);
+            if (game.inv.shield) mobDmg = Math.floor(mobDmg * 0.7);
 
-            damageTexts.push({ txt: '-' + mobDmg + ' HP', x: 50, y: 90, color: '#ef4444', alpha: 1.0 });
+            game.pHp -= mobDmg;
+            screenShake = 6;
+
+            damageTexts.push({ text: '-' + mobDmg + ' HP', x: 60, y: 90, color: '#f43f5e', alpha: 1.0 });
+            playSound(100, 'sawtooth', 0.15);
 
             if (game.pHp <= 0) {
                 game.pHp = 0;
                 game.isDead = true;
                 document.getElementById('game-over-overlay').style.display = 'flex';
             }
+
+            // Восстановление маны
+            if (game.mana < game.maxMana) game.mana = Math.min(game.maxMana, game.mana + 2);
+
+            // DPS Наемника
+            let dps = getDPS();
+            if (dps > 0) dealDamageToMob(dps / 5);
+
             updateUI();
-        }, 2000); // Моб бьет раз в 2 секунды
+        }, 1500);
 
-        function mobKilled() {
-            game.gold += game.zone * 10;
-            game.stage++;
-            if (game.stage > 10) { game.stage = 1; game.zone++; }
+        function castSkill(num) {
+            if (game.isDead) return;
+            let cost = num === 0 ? 10 : (num === 1 ? 20 : 35);
+            if (game.mana < cost) return;
 
-            game.mMaxHp = Math.floor(10 * Math.pow(1.5, game.zone - 1) * Math.pow(1.2, game.stage - 1));
-            game.mHp = game.mMaxHp;
+            game.mana -= cost;
+            let dmg = getDPC() * (num + 2) * 2;
+
+            projectiles.push({ x: 90, y: 100, vx: 20, size: 12, color: '#f43f5e' });
+            damageTexts.push({ text: 'СПЕЦ-УДАР! -' + dmg, x: 270, y: 60, color: '#f43f5e', alpha: 1.0 });
+
+            dealDamageToMob(dmg);
+            updateUI();
+        }
+
+        function getDPC() {
+            let base = game.dpcLvl;
+            if (game.inv.weapon) base += 10;
+            let mult = 1 + (game.souls * 0.05);
+            return Math.floor(base * mult);
+        }
+
+        function getDPS() {
+            return game.mercLvl * 5;
         }
 
         function respawnPlayer() {
@@ -308,31 +502,48 @@
             updateUI();
         }
 
-        function buyHealPotion() {
-            if (game.gold >= 30) {
+        function usePotion(type) {
+            if (type === 'hp' && game.gold >= 40) {
+                game.gold -= 40;
+                game.pHp = Math.min(game.pMaxHp, game.pHp + 60);
+            } else if (type === 'mana' && game.gold >= 30) {
                 game.gold -= 30;
-                game.pHp = Math.min(game.pMaxHp, game.pHp + 50);
-                updateUI();
-            }
-        }
-
-        function useSkill(type) {
-            if (game.isDead) return;
-            if (type === 0 && game.mana >= 10) {
-                game.mana -= 10;
-                game.mHp -= game.dpcLvl * 4;
-                mobShake = 10;
-                damageTexts.push({ txt: 'СПЕЦ. УДАР! -' + (game.dpcLvl * 4), x: 280, y: 60, color: '#ef4444', alpha: 1.0 });
-                if (game.mHp <= 0) mobKilled();
-            } else if (type === 2 && game.mana >= 30) {
-                game.mana -= 30;
-                game.pHp = Math.min(game.pMaxHp, game.pHp + 40);
+                game.mana = Math.min(game.maxMana, game.mana + 40);
             }
             updateUI();
         }
 
+        function toggleItem(slot) {
+            game.inv[slot] = !game.inv[slot];
+            alert('Снаряжение изменено!');
+            updateUI();
+        }
+
+        function selectHero(h) {
+            game.hero = h;
+            renderSkills();
+            updateUI();
+        }
+
+        function renderSkills() {
+            const box = document.getElementById('skills-bar-box');
+            box.innerHTML = `
+                <button class="skill-btn" onclick="castSkill(0)"><span>🔥 Удар</span><span style="color:var(--mana)">10 MP</span></button>
+                <button class="skill-btn" onclick="castSkill(1)"><span>💥 Взрыв</span><span style="color:var(--mana)">20 MP</span></button>
+                <button class="skill-btn" onclick="castSkill(2)"><span>☄️ Метеор</span><span style="color:var(--mana)">35 MP</span></button>
+            `;
+        }
+
         function buyDPC() { if (game.gold >= game.dpcCost) { game.gold -= game.dpcCost; game.dpcLvl++; game.dpcCost = Math.floor(game.dpcCost * 1.3); updateUI(); } }
-        function setHero(h) { game.hero = h; alert('Герой изменен!'); }
+        function buyMerc() { if (game.gold >= game.mercCost) { game.gold -= game.mercCost; game.mercLvl++; game.mercCost = Math.floor(game.mercCost * 1.35); updateUI(); } }
+
+        function doReset() {
+            let gain = Math.floor(Math.sqrt(game.gold / 1000));
+            if (gain < 1) return;
+            game.souls += gain;
+            game.gold = 0; game.zone = 1; game.stage = 1; game.dpcLvl = 1; game.dpcCost = 15;
+            updateUI();
+        }
 
         function showPage(pId, btn) {
             document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
@@ -342,21 +553,33 @@
         }
 
         function updateUI() {
-            document.getElementById('gold').innerText = game.gold;
-            document.getElementById('dpc').innerText = game.dpcLvl;
-            document.getElementById('dpc-cost').innerText = game.dpcCost + ' 🟡';
+            document.getElementById('gold').innerText = Math.floor(game.gold);
+            document.getElementById('plat').innerText = game.plat;
+            document.getElementById('souls').innerText = game.souls;
+            document.getElementById('dpc').innerText = getDPC();
+            document.getElementById('dps').innerText = getDPS();
 
             document.getElementById('zone-txt').innerText = `ЗОНА ${game.zone}`;
             document.getElementById('stage-txt').innerText = `ЭТАЖ ${game.stage}/10`;
 
             document.getElementById('player-hp-txt').innerText = `${game.pHp}/${game.pMaxHp}`;
-            document.getElementById('player-hp-bar').style.width = (game.pHp / game.pMaxHp * 100) + '%';
+            document.getElementById('player-hp-bar').style.width = Math.max(0, (game.pHp / game.pMaxHp * 100)) + '%';
 
             document.getElementById('mob-hp-txt').innerText = `${Math.floor(game.mHp)}/${Math.floor(game.mMaxHp)} HP`;
             document.getElementById('mob-hp-bar').style.width = Math.max(0, (game.mHp / game.mMaxHp * 100)) + '%';
+
+            document.getElementById('mana-txt').innerText = `${game.mana}/${game.maxMana}`;
+            document.getElementById('mana-bar').style.width = (game.mana / game.maxMana * 100) + '%';
+
+            document.getElementById('dpc-cost').innerText = game.dpcCost + ' 🟡';
+            document.getElementById('dpc-lvl').innerText = `Уровень: ${game.dpcLvl}`;
+            document.getElementById('merc-cost').innerText = game.mercCost + ' 🟡';
+            document.getElementById('merc-lvl').innerText = `Нанято: ${game.mercLvl}`;
         }
 
-        renderLoop();
+        // Запуск
+        renderSkills();
+        renderEngine();
         updateUI();
     </script>
 </body>
