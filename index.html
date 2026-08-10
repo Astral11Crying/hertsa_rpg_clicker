@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-    <title>Hertsa RPG v2.0</title>
+    <title>Hertsa RPG Ultimate</title>
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <style>
         :root {
@@ -15,37 +15,34 @@
             --border: rgba(255, 255, 255, 0.08);
             --gold: #eab308;
             --purple: #a855f7;
+            --blue: #3b82f6;
         }
 
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, sans-serif; user-select: none; }
-        body { background: var(--bg); color: var(--text); padding: 12px; display: flex; flex-direction: column; align-items: center; min-height: 100vh; }
+        body { background: var(--bg); color: var(--text); padding: 10px; display: flex; flex-direction: column; align-items: center; min-height: 100vh; }
 
-        /* Верхняя панель */
-        .stats-bar { width: 100%; max-width: 380px; background: var(--card); border: 1px solid var(--border); padding: 10px; border-radius: 12px; margin-bottom: 10px; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; font-size: 12px; }
-        .stat-item span { color: var(--muted); display: block; font-size: 9px; text-transform: uppercase; }
-        .stat-item b { font-size: 14px; }
+        .stats-bar { width: 100%; max-width: 400px; background: var(--card); border: 1px solid var(--border); padding: 8px 12px; border-radius: 12px; margin-bottom: 8px; display: grid; grid-template-columns: 1fr 1fr; gap: 4px; font-size: 11px; }
+        .stat-item span { color: var(--muted); display: block; font-size: 8px; text-transform: uppercase; }
+        .stat-item b { font-size: 13px; }
 
-        /* Навигация (Вкладки) */
-        .tabs { display: flex; gap: 4px; width: 100%; max-width: 380px; margin-bottom: 10px; }
-        .tab-btn { flex: 1; padding: 8px 4px; background: var(--card); border: 1px solid var(--border); color: var(--muted); border-radius: 8px; font-size: 11px; font-weight: 600; cursor: pointer; text-align: center; }
+        .tabs { display: grid; grid-template-columns: repeat(6, 1fr); gap: 2px; width: 100%; max-width: 400px; margin-bottom: 8px; }
+        .tab-btn { padding: 8px 2px; background: var(--card); border: 1px solid var(--border); color: var(--muted); border-radius: 6px; font-size: 9px; font-weight: bold; cursor: pointer; text-align: center; }
         .tab-btn.active { color: #000; background: #fff; border-color: #fff; }
 
-        .page { display: none; width: 100%; max-width: 380px; flex-direction: column; gap: 8px; }
+        .page { display: none; width: 100%; max-width: 400px; flex-direction: column; gap: 6px; }
         .page.active { display: flex; }
 
-        /* Монстр */
-        .monster-box { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; text-align: center; position: relative; }
-        .monster-avatar { font-size: 56px; margin: 6px 0; cursor: pointer; transition: transform 0.05s; display: inline-block; }
-        .monster-avatar:active { transform: scale(0.9); }
+        .monster-box { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px; text-align: center; position: relative; }
+        .monster-avatar { font-size: 52px; margin: 4px 0; cursor: pointer; transition: transform 0.05s; display: inline-block; }
+        .monster-avatar:active { transform: scale(0.88); }
         .hp-bar-bg { width: 100%; height: 10px; background: rgba(255,255,255,0.05); border-radius: 5px; overflow: hidden; border: 1px solid var(--border); margin-top: 6px; }
         .hp-bar-fill { height: 100%; background: var(--accent); width: 100%; transition: width 0.1s; }
 
-        /* Карточки покупок */
-        .card-item { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 10px; display: flex; justify-content: space-between; align-items: center; color: var(--text); }
-        .card-info h4 { font-size: 13px; font-weight: 600; }
-        .card-info p { font-size: 10px; color: var(--muted); }
-        .card-btn { background: #27272a; border: 1px solid var(--border); color: var(--gold); padding: 8px 12px; border-radius: 6px; font-size: 11px; font-weight: bold; cursor: pointer; }
-        .card-btn:active { opacity: 0.7; }
+        .card-item { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; display: flex; justify-content: space-between; align-items: center; }
+        .card-info h4 { font-size: 12px; font-weight: 600; }
+        .card-info p { font-size: 9px; color: var(--muted); }
+        .card-btn { background: #27272a; border: 1px solid var(--border); color: var(--gold); padding: 6px 10px; border-radius: 6px; font-size: 10px; font-weight: bold; cursor: pointer; }
+        .card-btn:disabled { opacity: 0.4; cursor: not-allowed; }
     </style>
 </head>
 <body>
@@ -53,100 +50,160 @@
     <!-- Ресурсы -->
     <div class="stats-bar">
         <div class="stat-item"><span>Золото</span><b id="gold" style="color:var(--gold)">0</b></div>
-        <div class="stat-item"><span>Урон / клик</span><b id="dpc">1</b></div>
+        <div class="stat-item"><span>Урон Кликом</span><b id="dpc">1</b></div>
         <div class="stat-item"><span>DPS (Авто)</span><b id="dps">0</b></div>
-        <div class="stat-item"><span>Души</span><b id="souls" style="color:var(--purple)">0</b></div>
+        <div class="stat-item"><span>Осколки Душ</span><b id="souls" style="color:var(--purple)">0</b></div>
     </div>
 
     <!-- Вкладки -->
     <div class="tabs">
-        <button class="tab-btn active" onclick="showPage('battle', this)">⚔️ Арена</button>
-        <button class="tab-btn" onclick="showPage('hero', this)">👤 Герой</button>
-        <button class="tab-btn" onclick="showPage('weapon', this)">🗡 Оружие</button>
-        <button class="tab-btn" onclick="showPage('enchants', this)">✨ Чары</button>
+        <button class="tab-btn active" onclick="showPage('arena', this)">⚔️Арена</button>
+        <button class="tab-btn" onclick="showPage('hero', this)">👤Герой</button>
+        <button class="tab-btn" onclick="showPage('equip', this)">🗡️Арсенал</button>
+        <button class="tab-btn" onclick="showPage('enchants', this)">✨Чары</button>
+        <button class="tab-btn" onclick="showPage('relics', this)">💎Реликвии</button>
+        <button class="tab-btn" onclick="showPage('prestige', this)">🌌Сброс</button>
     </div>
 
-    <!-- СТРАНИЦА 1: БИТВА -->
-    <div id="page-battle" class="page active">
+    <!-- 1. АРЕНА -->
+    <div id="page-arena" class="page active">
         <div class="monster-box">
-            <div style="display:flex; justify-content:space-between; font-size:11px; color:var(--muted)">
+            <div style="display:flex; justify-content:space-between; font-size:10px; color:var(--muted)">
                 <span id="zone-txt">Зона 1</span>
-                <span id="stage-txt">Этаж 1/10</span>
+                <span id="stage-txt" style="color:var(--gold)">Этаж 1/10</span>
             </div>
             <div class="monster-avatar" id="m-target" onclick="clickMonster()">👹</div>
-            <h3 id="m-name" style="font-size:16px;">Гоблин</h3>
+            <h3 id="m-name" style="font-size:14px;">Лесной Гоблин</h3>
             <div class="hp-bar-bg"><div class="hp-bar-fill" id="hp-fill"></div></div>
-            <div style="font-size: 10px; color: var(--muted); margin-top: 4px;" id="hp-txt">10 / 10 HP</div>
+            <div style="font-size: 9px; color: var(--muted); margin-top: 4px;" id="hp-txt">10 / 10 HP</div>
         </div>
 
         <div class="card-item">
             <div class="card-info">
-                <h4>Сила удара (+1 DPC)</h4>
+                <h4>Сила Клика (+1 Базовый DPC)</h4>
                 <p id="dpc-lvl">Уровень: 1</p>
             </div>
-            <button class="card-btn" onclick="buyDPC()" id="dpc-cost">10 🟡</button>
+            <button class="card-btn" onclick="buyDPC()" id="dpc-cost">15 🟡</button>
         </div>
 
         <div class="card-item">
             <div class="card-info">
-                <h4>Наемник (+2 DPS)</h4>
-                <p id="merc-lvl">Количество: 0</p>
+                <h4>Оруженосец (+2 Базовый DPS)</h4>
+                <p id="merc-lvl">Нанято: 0</p>
             </div>
-            <button class="card-btn" onclick="buyMerc()" id="merc-cost">50 🟡</button>
+            <button class="card-btn" onclick="buyMerc()" id="merc-cost">60 🟡</button>
+        </div>
+
+        <div class="card-item">
+            <div class="card-info">
+                <h4>Боевой Маг (+12 DPS)</h4>
+                <p id="mage-lvl">Нанято: 0</p>
+            </div>
+            <button class="card-btn" onclick="buyMage()" id="mage-cost">450 🟡</button>
         </div>
     </div>
 
-    <!-- СТРАНИЦА 2: ГЕРОЙ И КЛАССЫ -->
+    <!-- 2. ГЕРОЙ -->
     <div id="page-hero" class="page">
         <div class="card-item">
             <div class="card-info">
                 <h4>Класс: Воин</h4>
-                <p>+20% к урону клика</p>
+                <p>+25% к урону клика, +5% Шанс Крита</p>
             </div>
             <button class="card-btn" onclick="selectClass('warrior')">Выбрать</button>
         </div>
         <div class="card-item">
             <div class="card-info">
                 <h4>Класс: Маг</h4>
-                <p>+30% к DPS наемников</p>
+                <p>+40% к DPS авто-атак</p>
             </div>
             <button class="card-btn" onclick="selectClass('mage')">Выбрать</button>
         </div>
-        <div class="card-item" style="background:#2e1065; margin-top:10px;">
+        <div class="card-item">
             <div class="card-info">
-                <h4>Перерождение</h4>
-                <p>Сброс ради Осколков Душ (+10% урона за душу)</p>
+                <h4>Класс: Плут</h4>
+                <p>+15% Крит. Шанс, +100% Крит. Урон</p>
             </div>
-            <button class="card-btn" style="color:#fff;" onclick="doPrestige()" id="prestige-btn">+0 🔮</button>
+            <button class="card-btn" onclick="selectClass('rogue')">Выбрать</button>
+        </div>
+
+        <div style="margin-top:8px; font-size:11px; color:var(--muted)">Навыки Героя:</div>
+        <div class="card-item">
+            <div class="card-info">
+                <h4>Ярость Берсерка</h4>
+                <p id="skill1-txt">Уровень: 0 (+10% Крит Урона)</p>
+            </div>
+            <button class="card-btn" onclick="buySkill(1)" id="skill1-cost">500 🟡</button>
         </div>
     </div>
 
-    <!-- СТРАНИЦА 3: ОРУЖИЕ -->
-    <div id="page-weapon" class="page">
+    <!-- 3. АРСЕНАЛ -->
+    <div id="page-equip" class="page">
         <div class="card-item">
             <div class="card-info">
-                <h4>Ржавый Меч (+5 DPC)</h4>
-                <p id="w1-status">Не куплено</p>
+                <h4>Железный Меч (+10 DPC)</h4>
+                <p id="w1-lvl">Уровень: 0</p>
             </div>
-            <button class="card-btn" onclick="buyWeapon(1)" id="w1-cost">200 🟡</button>
+            <button class="card-btn" onclick="upgradeWeapon(1)" id="w1-cost">300 🟡</button>
         </div>
         <div class="card-item">
             <div class="card-info">
-                <h4>Стальной Топор (+25 DPC)</h4>
-                <p id="w2-status">Не куплено</p>
+                <h4>Мифриловый Секира (+80 DPC)</h4>
+                <p id="w2-lvl">Уровень: 0</p>
             </div>
-            <button class="card-btn" onclick="buyWeapon(2)" id="w2-cost">1.5K 🟡</button>
+            <button class="card-btn" onclick="upgradeWeapon(2)" id="w2-cost">2.5K 🟡</button>
+        </div>
+        <div class="card-item">
+            <div class="card-info">
+                <h4>Древний Посох (+450 DPC)</h4>
+                <p id="w3-lvl">Уровень: 0</p>
+            </div>
+            <button class="card-btn" onclick="upgradeWeapon(3)" id="w3-cost">20K 🟡</button>
         </div>
     </div>
 
-    <!-- СТРАНИЦА 4: ЧАРЫ -->
+    <!-- 4. ЧАРЫ -->
     <div id="page-enchants" class="page">
         <div class="card-item">
             <div class="card-info">
                 <h4>Чары Огня</h4>
-                <p>Шанс подожечь монстра (доп. урон)</p>
+                <p>+15% общему урону</p>
             </div>
-            <button class="card-btn" onclick="buyEnchant('fire')">10 🔮</button>
+            <button class="card-btn" onclick="buyEnchant('fire')" id="enc-fire-btn">1K 🟡</button>
+        </div>
+        <div class="card-item">
+            <div class="card-info">
+                <h4>Чары Яда</h4>
+                <p>Периодический урон от DPS (+20%)</p>
+            </div>
+            <button class="card-btn" onclick="buyEnchant('poison')" id="enc-poison-btn">8K 🟡</button>
+        </div>
+    </div>
+
+    <!-- 5. РЕЛИКВИИ -->
+    <div id="page-relics" class="page">
+        <div class="card-item">
+            <div class="card-info">
+                <h4>Камень Бездны</h4>
+                <p>+20% урона за каждый уровень реликвии</p>
+            </div>
+            <button class="card-btn" onclick="buyRelic(1)" id="rel1-cost">5 🔮</button>
+        </div>
+        <div class="card-item">
+            <div class="card-info">
+                <h4>Корона Жадности</h4>
+                <p>+30% к получаемому золоту</p>
+            </div>
+            <button class="card-btn" onclick="buyRelic(2)" id="rel2-cost">10 🔮</button>
+        </div>
+    </div>
+
+    <!-- 6. ПРЕСТИЖ -->
+    <div id="page-prestige" class="page">
+        <div class="card-item" style="background:#2e1065; flex-direction:column; align-items:flex-start; gap:8px;">
+            <h4>Очищение Мира (Сброс)</h4>
+            <p style="font-size:10px; color:#d8b4fe;">Сбрасывает Золото, Зоны и Наемников. Дает Осколки Душ для покупки Реликвий и постоянного множителя урона (+5% за Душу).</p>
+            <button class="card-btn" style="width:100%; color:#fff; background:#6d28d9; padding:10px;" onclick="doPrestige()" id="prestige-btn">Получить +0 🔮</button>
         </div>
     </div>
 
@@ -155,24 +212,32 @@
         tg.expand();
 
         let game = {
-            gold: 0, dpc: 1, dpcLvl: 1, dpcCost: 10,
-            dps: 0, mercs: 0, mercCost: 50,
+            gold: 0, dpcLvl: 1, dpcCost: 15,
+            mercLvl: 0, mercCost: 60,
+            mageLvl: 0, mageCost: 450,
             souls: 0, zone: 1, stage: 1,
             mHp: 10, mMaxHp: 10,
             heroClass: 'none',
-            weapon: 0, fireEnchant: false
+            skill1: 0, skill1Cost: 500,
+            w1: 0, w1Cost: 300,
+            w2: 0, w2Cost: 2500,
+            w3: 0, w3Cost: 20000,
+            encFire: false, encPoison: false,
+            rel1: 0, rel1Cost: 5,
+            rel2: 0, rel2Cost: 10
         };
 
-        // Красивое форматирование чисел (K, M, B, T и т.д.)
+        const monsters = ['👾', '👹', '💀', '🐉', '🗿', '🕷️', '🧟', '🧛', ''];
+
         function fmt(num) {
             if (num < 1000) return Math.floor(num);
-            const units = ['K', 'M', 'B', 'T', 'Aa', 'Bb', 'Cc', 'Dd'];
+            const units = ['K', 'M', 'B', 'T', 'Aa', 'Bb', 'Cc', 'Dd', 'Ee'];
             let i = -1;
             while (num >= 1000 && i < units.length - 1) {
                 num /= 1000;
                 i++;
             }
-            return num.toFixed(1) + units[i];
+            return num.toFixed(2) + units[i];
         }
 
         function showPage(pageId, btn) {
@@ -182,43 +247,73 @@
             btn.classList.add('active');
         }
 
-        function getMult() {
-            let mult = 1 + (game.souls * 0.1);
-            if (game.heroClass === 'warrior') mult *= 1.2;
+        function getMultiplier() {
+            let mult = 1 + (game.souls * 0.05) + (game.rel1 * 0.20);
+            if (game.encFire) mult *= 1.15;
             return mult;
         }
 
+        function getDPC() {
+            let base = game.dpcLvl + (game.w1 * 10) + (game.w2 * 80) + (game.w3 * 450);
+            let mult = getMultiplier();
+            if (game.heroClass === 'warrior') mult *= 1.25;
+            return Math.floor(base * mult);
+        }
+
+        function getDPS() {
+            let base = (game.mercLvl * 2) + (game.mageLvl * 12);
+            let mult = getMultiplier();
+            if (game.heroClass === 'mage') mult *= 1.40;
+            if (game.encPoison) mult *= 1.20;
+            return Math.floor(base * mult);
+        }
+
         function clickMonster() {
-            let dmg = (game.dpc + (game.weapon * 10)) * getMult();
+            let dmg = getDPC();
+            // Механика крита
+            let critChance = game.heroClass === 'rogue' ? 0.20 : 0.05;
+            let isCrit = Math.random() < critChance;
+            if (isCrit) {
+                let critMult = 2.0 + (game.skill1 * 0.10);
+                dmg = Math.floor(dmg * critMult);
+            }
             dealDmg(dmg);
-            tg.HapticFeedback.impactOccurred('light');
+            tg.HapticFeedback.impactOccurred(isCrit ? 'medium' : 'light');
         }
 
         function dealDmg(amt) {
             game.mHp -= amt;
             if (game.mHp <= 0) {
-                game.gold += Math.floor((game.zone * 3 + game.stage * 2) * getMult());
+                let goldMult = 1 + (game.rel2 * 0.30);
+                let reward = Math.floor((game.zone * 4 + game.stage * 3) * goldMult);
+                game.gold += reward;
+
                 game.stage++;
-                if (game.stage > 10) { game.stage = 1; game.zone++; }
-                game.mMaxHp = Math.floor(10 * Math.pow(1.3, game.zone - 1) * Math.pow(1.1, game.stage - 1));
+                if (game.stage > 10) {
+                    game.stage = 1;
+                    game.zone++;
+                }
+
+                // СУРОВЫЙ БАЛАНС ХП НА 300 ЧАСОВ
+                game.mMaxHp = Math.floor(10 * Math.pow(1.55, game.zone - 1) * Math.pow(1.25, game.stage - 1));
                 game.mHp = game.mMaxHp;
+
+                document.getElementById('m-target').innerText = monsters[(game.zone + game.stage) % monsters.length];
+                document.getElementById('m-name').innerText = game.stage === 10 ? '🔥 БОСС ЭТАЖА 🔥' : 'Монстр Зоны ' + game.zone;
             }
             updateUI();
         }
 
         setInterval(() => {
-            if (game.dps > 0) {
-                let dpsMult = getMult();
-                if (game.heroClass === 'mage') dpsMult *= 1.3;
-                dealDmg((game.dps * dpsMult) / 10);
-            }
+            let dps = getDPS();
+            if (dps > 0) dealDmg(dps / 10);
         }, 100);
 
         function buyDPC() {
             if (game.gold >= game.dpcCost) {
                 game.gold -= game.dpcCost;
-                game.dpc++; game.dpcLvl++;
-                game.dpcCost = Math.floor(game.dpcCost * 1.5);
+                game.dpcLvl++;
+                game.dpcCost = Math.floor(game.dpcCost * 1.25);
                 updateUI();
             }
         }
@@ -226,8 +321,17 @@
         function buyMerc() {
             if (game.gold >= game.mercCost) {
                 game.gold -= game.mercCost;
-                game.dps += 2; game.mercs++;
-                game.mercCost = Math.floor(game.mercCost * 1.6);
+                game.mercLvl++;
+                game.mercCost = Math.floor(game.mercCost * 1.28);
+                updateUI();
+            }
+        }
+
+        function buyMage() {
+            if (game.gold >= game.mageCost) {
+                game.gold -= game.mageCost;
+                game.mageLvl++;
+                game.mageCost = Math.floor(game.mageCost * 1.32);
                 updateUI();
             }
         }
@@ -238,27 +342,51 @@
             updateUI();
         }
 
-        function buyWeapon(w) {
-            let cost = w === 1 ? 200 : 1500;
-            if (game.gold >= cost && game.weapon < w) {
-                game.gold -= cost;
-                game.weapon = w;
+        function buySkill(s) {
+            if (s === 1 && game.gold >= game.skill1Cost) {
+                game.gold -= game.skill1Cost;
+                game.skill1++;
+                game.skill1Cost = Math.floor(game.skill1Cost * 1.8);
                 updateUI();
             }
         }
 
+        function upgradeWeapon(w) {
+            if (w === 1 && game.gold >= game.w1Cost) { game.gold -= game.w1Cost; game.w1++; game.w1Cost = Math.floor(game.w1Cost * 1.3); }
+            if (w === 2 && game.gold >= game.w2Cost) { game.gold -= game.w2Cost; game.w2++; game.w2Cost = Math.floor(game.w2Cost * 1.35); }
+            if (w === 3 && game.gold >= game.w3Cost) { game.gold -= game.w3Cost; game.w3++; game.w3Cost = Math.floor(game.w3Cost * 1.4); }
+            updateUI();
+        }
+
+        function buyEnchant(type) {
+            if (type === 'fire' && !game.encFire && game.gold >= 1000) { game.gold -= 1000; game.encFire = true; }
+            if (type === 'poison' && !game.encPoison && game.gold >= 8000) { game.gold -= 8000; game.encPoison = true; }
+            updateUI();
+        }
+
+        function buyRelic(r) {
+            if (r === 1 && game.souls >= game.rel1Cost) { game.souls -= game.rel1Cost; game.rel1++; game.rel1Cost = Math.floor(game.rel1Cost * 1.8); }
+            if (r === 2 && game.souls >= game.rel2Cost) { game.souls -= game.rel2Cost; game.rel2++; game.rel2Cost = Math.floor(game.rel2Cost * 2.0); }
+            updateUI();
+        }
+
         function doPrestige() {
-            let soulsGain = Math.floor(game.gold / 1000) + (game.zone * 2);
-            if (soulsGain < 1) return alert('Мало золота для перерождения!');
+            let soulsGain = Math.floor(Math.sqrt(game.gold / 5000)) + (game.zone - 1);
+            if (soulsGain < 1) return alert('Нужно продвинуться дальше по зонам для сброса!');
+
             game.souls += soulsGain;
-            game.gold = 0; game.dpc = 1; game.dps = 0; game.zone = 1; game.stage = 1; game.mHp = 10; game.mMaxHp = 10;
+            game.gold = 0; game.dpcLvl = 1; game.dpcCost = 15;
+            game.mercLvl = 0; game.mercCost = 60;
+            game.mageLvl = 0; game.mageCost = 450;
+            game.w1 = 0; game.w1Cost = 300; game.w2 = 0; game.w2Cost = 2500; game.w3 = 0; game.w3Cost = 20000;
+            game.zone = 1; game.stage = 1; game.mHp = 10; game.mMaxHp = 10;
             updateUI();
         }
 
         function updateUI() {
             document.getElementById('gold').innerText = fmt(game.gold);
-            document.getElementById('dpc').innerText = fmt(game.dpc * getMult());
-            document.getElementById('dps').innerText = fmt(game.dps * getMult());
+            document.getElementById('dpc').innerText = fmt(getDPC());
+            document.getElementById('dps').innerText = fmt(getDPS());
             document.getElementById('souls').innerText = fmt(game.souls);
 
             document.getElementById('zone-txt').innerText = `Зона ${game.zone}`;
@@ -269,10 +397,25 @@
             document.getElementById('dpc-cost').innerText = fmt(game.dpcCost) + ' 🟡';
             document.getElementById('dpc-lvl').innerText = `Уровень: ${game.dpcLvl}`;
             document.getElementById('merc-cost').innerText = fmt(game.mercCost) + ' 🟡';
-            document.getElementById('merc-lvl').innerText = `Количество: ${game.mercs}`;
+            document.getElementById('merc-lvl').innerText = `Нанято: ${game.mercLvl}`;
+            document.getElementById('mage-cost').innerText = fmt(game.mageCost) + ' 🟡';
+            document.getElementById('mage-lvl').innerText = `Нанято: ${game.mageLvl}`;
 
-            let soulsGain = Math.floor(game.gold / 1000) + (game.zone * 2);
-            document.getElementById('prestige-btn').innerText = `+${fmt(soulsGain)} 🔮`;
+            document.getElementById('w1-cost').innerText = fmt(game.w1Cost) + ' 🟡';
+            document.getElementById('w1-lvl').innerText = `Уровень: ${game.w1}`;
+            document.getElementById('w2-cost').innerText = fmt(game.w2Cost) + ' 🟡';
+            document.getElementById('w2-lvl').innerText = `Уровень: ${game.w2}`;
+            document.getElementById('w3-cost').innerText = fmt(game.w3Cost) + ' 🟡';
+            document.getElementById('w3-lvl').innerText = `Уровень: ${game.w3}`;
+
+            document.getElementById('skill1-cost').innerText = fmt(game.skill1Cost) + ' 🟡';
+            document.getElementById('skill1-txt').innerText = `Уровень: ${game.skill1} (+${game.skill1 * 10}% Крит Урона)`;
+
+            document.getElementById('rel1-cost').innerText = fmt(game.rel1Cost) + ' 🔮';
+            document.getElementById('rel2-cost').innerText = fmt(game.rel2Cost) + ' 🔮';
+
+            let soulsGain = Math.floor(Math.sqrt(game.gold / 5000)) + (game.zone - 1);
+            document.getElementById('prestige-btn').innerText = `Получить +${fmt(soulsGain)} 🔮`;
         }
 
         updateUI();
